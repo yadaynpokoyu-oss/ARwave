@@ -4,10 +4,10 @@
 
 ## Русский
 
-ARWAVE — музыкальный плеер для Windows, который объединяет локальную музыку,
+ARWAVE — музыкальный плеер для Windows и Android, который объединяет локальную музыку,
 плейлисты и любимые треки в одном удобном приложении. Добавляй свою коллекцию,
-настраивай звучание и внешний вид под себя. Мобильная версия для Android и iOS
-находится в разработке.
+настраивай звучание и внешний вид под себя. Android-версия доступна в виде APK;
+версия для iOS находится в разработке.
 
 > **Альфа-версия v1.0.0 Alpha.** Возможны ошибки и нестабильная работа.
 > Если найдёшь баг или понадобится помощь, напиши разработчику в Discord:
@@ -16,14 +16,23 @@ ARWAVE — музыкальный плеер для Windows, который об
 ### Скачать
 
 Открой [последний релиз ARWAVE](https://github.com/yadaynpokoyu-oss/ARwave/releases/latest)
-и скачай `ARWAVE Setup 1.0.0-alpha.exe`. Запусти установщик, заверши установку
-и открой ARWAVE через ярлык. Node.js или дополнительные команды не нужны.
+и скачай `ARWAVE.Setup.1.0.0-alpha.exe` для Windows или `ARWAVE-optimized.apk`
+для Android. На Android открой APK и подтверди установку. Для Windows запусти
+установщик и открой ARWAVE через ярлык. Node.js или дополнительные команды не нужны.
 Если релиз ещё не опубликован, установщик появится здесь после его добавления.
 
-### Мобильная версия (в разработке)
+### Бесплатный сайт проекта
 
-Для Android нужен Android Studio с Android SDK. Для сборки и запуска iOS-версии
-нужен Mac с Xcode. Проекты Android и iOS уже входят в репозиторий. Для Android:
+Исходники лендинга находятся в `docs/`. Чтобы опубликовать его на GitHub Pages,
+открой **Settings → Pages**, выбери **Deploy from a branch**, ветку `main` и папку
+`/docs`, затем нажми **Save**. Адрес сайта будет
+`https://yadaynpokoyu-oss.github.io/ARwave/`.
+
+### Мобильная версия
+
+Готовый APK для Android доступен в релизах. Для самостоятельной сборки Android
+нужен Android Studio с Android SDK. Для сборки и запуска iOS-версии нужен Mac с
+Xcode. Проекты Android и iOS входят в репозиторий. Для Android:
 
 ```sh
 npm ci
@@ -69,10 +78,10 @@ npm run android:open
 
 ## English
 
-ARWAVE is a Windows music player that brings your local music, playlists, and
+ARWAVE is a Windows and Android music player that brings your local music, playlists, and
 favorite tracks together in one convenient app. Add your collection and tailor
-the sound and interface to your taste. Mobile versions for Android and iOS are
-in development.
+the sound and interface to your taste. The Android app is available as an APK;
+the iOS version is in development.
 
 > **Alpha release: v1.0.0 Alpha.** Bugs and instability are possible.
 > For bug reports or help, contact the developer on Discord: **den02110**.
@@ -80,15 +89,23 @@ in development.
 ### Download
 
 Visit the [latest ARWAVE release](https://github.com/yadaynpokoyu-oss/ARwave/releases/latest)
-and download `ARWAVE Setup 1.0.0-alpha.exe`. Run the installer, complete setup,
-and launch ARWAVE from its shortcut. No Node.js or command-line steps are needed.
+and download `ARWAVE.Setup.1.0.0-alpha.exe` for Windows or `ARWAVE-optimized.apk`
+for Android. On Android, open the APK and confirm installation. On Windows, run
+the installer and launch ARWAVE from its shortcut. No Node.js or command-line steps are needed.
 If no release has been published yet, the installer will appear there once it is available.
 
-### Mobile app (in development)
+### Free project website
 
-Android builds require Android Studio and the Android SDK. Building and running
-the iOS app requires a Mac with Xcode. Android and iOS project files are
-included in the repository. For Android:
+The landing page source is in `docs/`. To publish it with GitHub Pages, open
+**Settings → Pages**, choose **Deploy from a branch**, select branch `main` and
+folder `/docs`, then click **Save**. The site URL will be
+`https://yadaynpokoyu-oss.github.io/ARwave/`.
+
+### Mobile app
+
+The Android APK is available in the releases. Building Android requires Android
+Studio and the Android SDK. Building and running the iOS app requires a Mac with
+Xcode. Android and iOS project files are included in the repository. For Android:
 
 ```sh
 npm ci
