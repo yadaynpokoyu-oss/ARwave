@@ -7,7 +7,12 @@
   "author": "ARWAVE",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis"
+    "dist": "electron-builder --win nsis",
+    "mobile:prepare": "node scripts/prepare-mobile.js",
+    "mobile:sync:android": "npm run mobile:prepare && cap sync android",
+    "mobile:sync:ios": "npm run mobile:prepare && cap sync ios",
+    "android:open": "cap open android",
+    "ios:open": "cap open ios"
   },
   "build": {
     "appId": "com.sonora.music",
@@ -41,6 +46,10 @@
     }
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
     "electron": "^39.2.7",
     "electron-builder": "^26.0.12",
     "sharp": "^0.34.5"

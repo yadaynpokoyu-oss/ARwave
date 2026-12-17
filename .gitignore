@@ -1,5 +1,6 @@
 node_modules/
 dist*/
+mobile/www/
 .env
 .env.*
 !.env.example

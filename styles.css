@@ -208,8 +208,103 @@ body[data-nav-position="top"] .nav,body[data-nav-position="bottom"] .nav{transit
 .track-context-menu button:hover,.track-context-menu button:focus-visible{background:rgba(184,255,50,.1);color:var(--accent);outline:none}
 .track-context-menu .context-danger{margin-top:5px;border-top:1px solid var(--line);border-radius:0 0 8px 8px;padding-top:11px;color:#ff7683}
 .track-context-menu .context-danger:hover,.track-context-menu .context-danger:focus-visible{background:rgba(255,101,121,.1);color:#ff8792}
+
+.mobile-nav{display:none}
+.player-expand-button{display:none;width:36px;height:36px;flex:0 0 36px;place-items:center;border:1px solid var(--line);border-radius:50%;background:rgba(255,255,255,.04);color:var(--text);cursor:pointer}
+.player-expand-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+
+body.mobile-app{--player:78px;--mobile-nav:62px;height:100dvh;min-width:320px;padding:0;overflow:hidden}
+body.mobile-app .titlebar{display:none}
+body.mobile-app .app-shell{display:block;height:calc(100dvh - env(safe-area-inset-top,0px) - var(--player) - var(--mobile-nav));margin-top:env(safe-area-inset-top,0px)}
+body.mobile-app .main{height:100%;overflow:hidden}
+body.mobile-app .topbar{top:0;height:60px;padding:0 14px;gap:10px}
+body.mobile-app #menuButton{display:grid;flex:0 0 40px}
+body.mobile-app .search-wrap{width:auto;max-width:none;flex:1}
+body.mobile-app .search-wrap kbd{display:none}
+body.mobile-app .top-actions{gap:6px}
+body.mobile-app .top-actions .icon-button{display:grid}
+body.mobile-app .top-actions .primary-button{display:none}
+body.mobile-app .content{padding:60px 15px 20px}
+body.mobile-app .hero{height:auto;min-height:280px;margin-top:8px}
+body.mobile-app .hero-copy{padding:30px 21px}
+body.mobile-app .hero h1{font-size:34px}
+body.mobile-app .hero-art{opacity:.13;right:-16%;width:76%}
+body.mobile-app .hero p{max-width:290px}
+body.mobile-app .hero-actions{flex-wrap:wrap}
+body.mobile-app .track-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body.mobile-app .track-card{padding:8px}
+body.mobile-app .track-card-cover{height:auto;aspect-ratio:1}
+body.mobile-app .mood-grid{grid-template-columns:1fr}
+body.mobile-app .page-heading{padding:24px 0 18px;gap:12px}
+body.mobile-app .page-heading h1{font-size:28px}
+body.mobile-app .page-heading .primary-button{display:inline-flex}
+body.mobile-app .track-row{grid-template-columns:30px 44px minmax(0,1fr) 36px 32px;gap:8px;min-height:62px;padding:7px 5px}
+body.mobile-app .track-row .artist,body.mobile-app .track-row .duration{display:none}
+body.mobile-app .sidebar{position:fixed;left:0;top:env(safe-area-inset-top,0px);bottom:calc(var(--player) + var(--mobile-nav));width:min(300px,86vw);padding:22px 18px;transform:translateX(-105%);opacity:1;z-index:16;background:var(--panel);transition:transform .28s ease}
+body.mobile-app .sidebar.open{left:0;transform:translateX(0);opacity:1}
+body.mobile-app .sidebar .brand span:last-child,body.mobile-app .sidebar .nav-item span,body.mobile-app .sidebar .nav-item b,body.mobile-app .sidebar .side-label,body.mobile-app .sidebar .playlist-nav,body.mobile-app .sidebar .upload-sidebar span{display:initial}
+body.mobile-app .sidebar .brand{justify-content:flex-start;padding:0 10px 24px}
+body.mobile-app .sidebar .upload-sidebar{justify-content:flex-start}
+body.mobile-app .sidebar .nav{display:none}
+body.mobile-app .mobile-nav{position:fixed;left:0;right:0;bottom:var(--player);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:2px;height:var(--mobile-nav);padding:4px max(4px,env(safe-area-inset-left,0px)) 4px max(4px,env(safe-area-inset-right,0px));overflow:hidden;border-top:1px solid var(--line);background:rgba(13,15,13,.97);backdrop-filter:blur(24px);z-index:18}
+body.mobile-app .mobile-nav .nav-item{display:flex;height:52px;flex-direction:column;justify-content:center;gap:4px;padding:2px 1px;border-radius:10px;font-size:9px;white-space:nowrap}
+body.mobile-app .mobile-nav .nav-item span{display:block}
+body.mobile-app .mobile-nav .nav-item svg{width:20px;height:20px}
+body.mobile-app #youtube,body.mobile-app #soundcloud{display:none!important}
+body.mobile-app .sidebar-close{display:grid;place-items:center}
+body.mobile-app.sidebar-open::before{content:"";position:fixed;inset:env(safe-area-inset-top,0px) 0 calc(var(--player) + var(--mobile-nav)) 0;background:rgba(0,0,0,.55);z-index:14}
+body.mobile-app .drop-zone{min-height:106px;text-align:left;padding:14px}
+body.mobile-app .settings-layout{grid-template-columns:1fr}
+body.mobile-app #cleanFramesSetting,body.mobile-app #alwaysTopSetting,body.mobile-app #hideSidebarSetting,body.mobile-app #discordPresenceSetting,body.mobile-app #discordPresenceStatus,body.mobile-app #playerSizeSetting,body.mobile-app #navigationPositionSetting,body.mobile-app #navigationStyleSetting{display:none}
+body.mobile-app .player{height:var(--player);bottom:0;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));z-index:25}
+body.mobile-app .now-playing{gap:10px}
+body.mobile-app .now-playing .cover{width:46px;height:46px}
+body.mobile-app .track-meta strong{font-size:12px}
+body.mobile-app .track-meta small{font-size:10px}
+body.mobile-app .player-expand-button{display:grid}
+body.mobile-app #likeButton,body.mobile-app .progress-now,body.mobile-app .progress-row,body.mobile-app .volume{display:none}
+body.mobile-app .transport{display:flex;align-items:center}
+body.mobile-app .controls{gap:0}
+body.mobile-app .controls #shuffleButton,body.mobile-app .controls #prevButton,body.mobile-app .controls #nextButton,body.mobile-app .controls #repeatButton{display:none}
+body.mobile-app .play-button{width:44px;height:44px}
+body.mobile-app .queue-panel{bottom:var(--player);padding:20px}
+body.mobile-app dialog{width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px);overflow:auto}
+body.mobile-app .track-context-menu{font-size:14px}
+body.mobile-app .track-context-menu button{min-height:44px;font-size:13px}
+body.mobile-app.mobile-player-expanded .player{position:fixed;inset:env(safe-area-inset-top,0px) 0 0;height:auto;display:flex;flex-direction:column;justify-content:space-evenly;align-items:stretch;padding:24px max(20px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));background:var(--bg);z-index:40}
+body.mobile-app.mobile-player-expanded .mobile-nav{display:none}
+body.mobile-app.mobile-player-expanded .now-playing{position:relative;flex-direction:column;justify-content:center;text-align:center;gap:18px}
+body.mobile-app.mobile-player-expanded .now-playing .cover{width:min(72vw,330px);height:auto;aspect-ratio:1;border-radius:20px}
+body.mobile-app.mobile-player-expanded .track-meta{text-align:center;width:100%}
+body.mobile-app.mobile-player-expanded .track-meta strong{font-size:22px}
+body.mobile-app.mobile-player-expanded .track-meta small{font-size:14px}
+body.mobile-app.mobile-player-expanded .player-expand-button{position:absolute;top:-8px;right:0;transform:rotate(180deg)}
+body.mobile-app.mobile-player-expanded #likeButton{display:grid}
+body.mobile-app.mobile-player-expanded .transport{display:grid;width:100%;gap:16px}
+body.mobile-app.mobile-player-expanded .controls{display:flex;justify-content:space-around;gap:4px}
+body.mobile-app.mobile-player-expanded .controls #shuffleButton,body.mobile-app.mobile-player-expanded .controls #prevButton,body.mobile-app.mobile-player-expanded .controls #nextButton,body.mobile-app.mobile-player-expanded .controls #repeatButton{display:grid}
+body.mobile-app.mobile-player-expanded .player-icon{width:44px;height:44px}
+body.mobile-app.mobile-player-expanded .play-button{width:58px;height:58px}
+body.mobile-app.mobile-player-expanded .progress-now{display:none}
+body.mobile-app.mobile-player-expanded .progress-row{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:10px;font-size:11px}
+body.mobile-app.mobile-player-expanded #progress{width:100%}
+body.mobile-app.mobile-player-expanded .volume{display:flex;justify-content:center;gap:12px}
+body.mobile-app.mobile-player-expanded .volume input{display:block;width:min(110px,22vw)}
+@media(max-width:380px){
+  body.mobile-app .mobile-nav .nav-item{font-size:8px}
+  body.mobile-app .hero h1{font-size:30px}
+  body.mobile-app.mobile-player-expanded .now-playing .cover{width:min(66vw,280px)}
+}
 .track-dialog-form{display:grid;gap:12px}
 .track-dialog-field{display:grid;gap:6px;color:var(--muted);font-size:9px;font-weight:700}
 .track-dialog-field input{font-size:11px}
+
+body.mobile-app .topbar,body.mobile-app .sidebar,body.mobile-app .mobile-nav,body.mobile-app .player{backdrop-filter:none;-webkit-backdrop-filter:none}
+body.mobile-app .topbar{background:rgba(8,9,13,.92)}
+body.mobile-app .mobile-nav{background:rgba(13,15,13,.97)}
+body.mobile-app .player{background:rgba(13,14,19,.98)}
+@supports (content-visibility:auto){
+  body.mobile-app .track-row{content-visibility:auto;contain-intrinsic-size:auto 62px}
+}
 .delete-track-name{margin:0;color:var(--accent);font-size:11px;font-weight:700;overflow-wrap:anywhere}
 .danger-button{background:linear-gradient(135deg,#ff6474,#cf3349)!important;color:#fff!important}

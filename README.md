@@ -6,7 +6,8 @@
 
 ARWAVE — музыкальный плеер для Windows, который объединяет локальную музыку,
 плейлисты и любимые треки в одном удобном приложении. Добавляй свою коллекцию,
-настраивай звучание и внешний вид под себя.
+настраивай звучание и внешний вид под себя. Мобильная версия для Android и iOS
+находится в разработке.
 
 > **Альфа-версия v1.0.0 Alpha.** Возможны ошибки и нестабильная работа.
 > Если найдёшь баг или понадобится помощь, напиши разработчику в Discord:
@@ -18,6 +19,19 @@ ARWAVE — музыкальный плеер для Windows, который об
 и скачай `ARWAVE Setup 1.0.0-alpha.exe`. Запусти установщик, заверши установку
 и открой ARWAVE через ярлык. Node.js или дополнительные команды не нужны.
 Если релиз ещё не опубликован, установщик появится здесь после его добавления.
+
+### Мобильная версия (в разработке)
+
+Для Android нужен Android Studio с Android SDK. Для сборки и запуска iOS-версии
+нужен Mac с Xcode. Проекты Android и iOS уже входят в репозиторий. Для Android:
+
+```sh
+npm ci
+npm run mobile:sync:android
+npm run android:open
+```
+
+Для iOS на Mac выполни `npm run mobile:sync:ios`, затем `npm run ios:open`.
 
 ### Возможности
 
@@ -57,7 +71,8 @@ ARWAVE — музыкальный плеер для Windows, который об
 
 ARWAVE is a Windows music player that brings your local music, playlists, and
 favorite tracks together in one convenient app. Add your collection and tailor
-the sound and interface to your taste.
+the sound and interface to your taste. Mobile versions for Android and iOS are
+in development.
 
 > **Alpha release: v1.0.0 Alpha.** Bugs and instability are possible.
 > For bug reports or help, contact the developer on Discord: **den02110**.
@@ -68,6 +83,20 @@ Visit the [latest ARWAVE release](https://github.com/yadaynpokoyu-oss/ARwave/rel
 and download `ARWAVE Setup 1.0.0-alpha.exe`. Run the installer, complete setup,
 and launch ARWAVE from its shortcut. No Node.js or command-line steps are needed.
 If no release has been published yet, the installer will appear there once it is available.
+
+### Mobile app (in development)
+
+Android builds require Android Studio and the Android SDK. Building and running
+the iOS app requires a Mac with Xcode. Android and iOS project files are
+included in the repository. For Android:
+
+```sh
+npm ci
+npm run mobile:sync:android
+npm run android:open
+```
+
+For iOS on a Mac, run `npm run mobile:sync:ios`, then `npm run ios:open`.
 
 ### Features
 

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#080a08">
   <title>ARWAVE — музыка без границ</title>
   <link rel="stylesheet" href="styles.css">
@@ -66,6 +66,14 @@
         <span><strong>Добавить музыку</strong><small>MP3, WAV, FLAC, M4A</small></span>
       </button>
     </aside>
+
+    <nav class="mobile-nav" aria-label="Основная навигация">
+      <button class="nav-item active" data-tab="home"><svg><use href="#i-home"/></svg><span data-i18n="navHome">Главная</span></button>
+      <button class="nav-item" data-tab="library"><svg><use href="#i-library"/></svg><span data-i18n="navLibrary">Моя музыка</span></button>
+      <button class="nav-item" data-tab="favorites"><svg><use href="#i-heart"/></svg><span data-i18n="navFavorites">Избранное</span></button>
+      <button class="nav-item" data-tab="recent"><svg><use href="#i-clock"/></svg><span data-i18n="navRecent">Недавние</span></button>
+      <button class="nav-item" data-tab="settings"><svg><use href="#i-settings"/></svg><span data-i18n="navSettings">Настройки</span></button>
+    </nav>
 
     <main class="main">
       <header class="topbar">
@@ -134,7 +142,7 @@
           </div>
           <div id="dropZone" class="drop-zone">
             <span class="drop-icon"><svg><use href="#i-upload"/></svg></span>
-            <div><b>Перетащите музыку сюда</b><small>или нажмите, чтобы выбрать файлы</small></div>
+            <div><b id="dropZoneTitle">Перетащите музыку сюда</b><small id="dropZoneHint">или нажмите, чтобы выбрать файлы</small></div>
           </div>
           <div id="libraryList" class="track-list"></div>
         </section>
@@ -236,20 +244,20 @@
               <section class="settings-section">
                 <div class="settings-section-title"><span>03</span><div><h2 data-i18n="windowTitle">Окно и интерфейс</h2><p data-i18n="windowDesc">Настройте размер и внешний вид</p></div></div>
                 <label class="settings-toggle"><span><b data-i18n="compactMode">Компактный режим</b><small data-i18n="compactModeDesc">Меньше отступы и панели</small></span><input id="settingsCompact" type="checkbox"><i></i></label>
-                <label class="settings-toggle"><span><b data-i18n="cleanFrames">Без лишних рамок</b><small data-i18n="cleanFramesDesc">Чистые границы webview и панелей</small></span><input id="settingsCleanFrames" type="checkbox"><i></i></label>
+                <label id="cleanFramesSetting" class="settings-toggle"><span><b data-i18n="cleanFrames">Без лишних рамок</b><small data-i18n="cleanFramesDesc">Чистые границы webview и панелей</small></span><input id="settingsCleanFrames" type="checkbox"><i></i></label>
                 <label class="settings-toggle"><span><b data-i18n="animations">Плавные анимации</b><small data-i18n="animationsDesc">Переходы и движение интерфейса</small></span><input id="settingsAnimations" type="checkbox"><i></i></label>
                 <label class="settings-toggle"><span><b data-i18n="ambient">Фоновое свечение</b><small data-i18n="ambientDesc">Мягкие световые пятна</small></span><input id="settingsAmbient" type="checkbox"><i></i></label>
-                <label class="settings-toggle"><span><b data-i18n="alwaysTop">Поверх других окон</b><small data-i18n="alwaysTopDesc">Оставлять ARWAVE поверх остальных</small></span><input id="settingsAlwaysTop" type="checkbox"><i></i></label>
-                <label class="settings-toggle"><span><b data-i18n="hideSidebar">Скрыть боковую панель</b><small data-i18n="hideSidebarDesc">Максимум места для контента</small></span><input id="settingsHideSidebar" type="checkbox"><i></i></label>
-                <label class="settings-toggle"><span><b data-i18n="discordPresence">Активность в Discord</b><small data-i18n="discordPresenceDesc">Показывать текущий трек, исполнителя и время</small></span><input id="settingsDiscordPresence" type="checkbox"><i></i></label>
+                <label id="alwaysTopSetting" class="settings-toggle"><span><b data-i18n="alwaysTop">Поверх других окон</b><small data-i18n="alwaysTopDesc">Оставлять ARWAVE поверх остальных</small></span><input id="settingsAlwaysTop" type="checkbox"><i></i></label>
+                <label id="hideSidebarSetting" class="settings-toggle"><span><b data-i18n="hideSidebar">Скрыть боковую панель</b><small data-i18n="hideSidebarDesc">Максимум места для контента</small></span><input id="settingsHideSidebar" type="checkbox"><i></i></label>
+                <label id="discordPresenceSetting" class="settings-toggle"><span><b data-i18n="discordPresence">Активность в Discord</b><small data-i18n="discordPresenceDesc">Показывать текущий трек, исполнителя и время</small></span><input id="settingsDiscordPresence" type="checkbox"><i></i></label>
                 <div id="discordPresenceStatus" class="discord-presence-status" aria-live="polite"></div>
-                <div class="settings-select-row"><span data-i18n="playerSize">Размер плеера</span><select id="settingsPlayerSize" class="settings-select"><option value="small" data-i18n="playerSmall">Компактный</option><option value="normal" data-i18n="playerNormal">Стандартный</option><option value="large" data-i18n="playerLarge">Большой</option></select></div>
+                <div id="playerSizeSetting" class="settings-select-row"><span data-i18n="playerSize">Размер плеера</span><select id="settingsPlayerSize" class="settings-select"><option value="small" data-i18n="playerSmall">Компактный</option><option value="normal" data-i18n="playerNormal">Стандартный</option><option value="large" data-i18n="playerLarge">Большой</option></select></div>
               </section>
 
               <section class="settings-section">
                 <div class="settings-section-title"><span>04</span><div><h2 data-i18n="navigationTitle">Навигация и оформление</h2><p data-i18n="navigationDesc">Выберите расположение и вид вкладок</p></div></div>
-                <div class="settings-select-row"><span data-i18n="navigationPosition">Положение вкладок</span><select id="settingsNavPosition" class="settings-select"><option value="left" data-i18n="navigationLeft">Слева</option><option value="top" data-i18n="navigationTop">Сверху</option><option value="bottom" data-i18n="navigationBottom">Снизу</option></select></div>
-                <div class="settings-select-row"><span data-i18n="navigationStyle">Стиль навигации</span><select id="settingsNavStyle" class="settings-select"><option value="classic" data-i18n="navigationClassic">Классический</option><option value="floating" data-i18n="navigationFloating">Стеклянный док</option><option value="segmented" data-i18n="navigationSegmented">Сегменты</option></select></div>
+                <div id="navigationPositionSetting" class="settings-select-row"><span data-i18n="navigationPosition">Положение вкладок</span><select id="settingsNavPosition" class="settings-select"><option value="left" data-i18n="navigationLeft">Слева</option><option value="top" data-i18n="navigationTop">Сверху</option><option value="bottom" data-i18n="navigationBottom">Снизу</option></select></div>
+                <div id="navigationStyleSetting" class="settings-select-row"><span data-i18n="navigationStyle">Стиль навигации</span><select id="settingsNavStyle" class="settings-select"><option value="classic" data-i18n="navigationClassic">Классический</option><option value="floating" data-i18n="navigationFloating">Стеклянный док</option><option value="segmented" data-i18n="navigationSegmented">Сегменты</option></select></div>
                 <div class="settings-select-row"><span data-i18n="fontTitle">Шрифт интерфейса</span><select id="settingsFont" class="settings-select"><option value="system" data-i18n="fontSystem">Системный</option><option value="rounded" data-i18n="fontRounded">Мягкий</option><option value="technical" data-i18n="fontTechnical">Технический</option></select></div>
                 <div class="settings-range-group"><div><span data-i18n="panelTransparency">Прозрачность панелей</span><output id="settingsTransparencyOutput">92%</output></div><input id="settingsTransparency" type="range" min="35" max="100" step="1" value="92" aria-label="Прозрачность панелей"></div>
               </section>
@@ -269,6 +277,9 @@
     <div class="now-playing">
       <div id="playerCover" class="cover"><span>♪</span></div>
       <div class="track-meta"><strong id="playerTitle">Выберите трек</strong><small id="playerArtist">Ваша музыка</small></div>
+      <button id="playerExpand" class="player-expand-button" aria-label="Открыть полноэкранный проигрыватель" title="Открыть проигрыватель">
+        <svg><use href="#i-chevron-up"/></svg>
+      </button>
       <button id="likeButton" class="player-icon" title="Избранное"><svg><use href="#i-heart"/></svg></button>
     </div>
     <div class="transport">
@@ -398,6 +409,7 @@
     <symbol id="i-volume" viewBox="0 0 24 24"><path d="M5 9v6h4l5 4V5L9 9zM18 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
     <symbol id="i-youtube" viewBox="0 0 24 24"><path d="M21 8.2c-.2-1.5-1.3-2.6-2.8-2.8C16.4 5 12 5 12 5s-4.4 0-6.2.4C4.3 5.6 3.2 6.7 3 8.2 2.7 10 2.7 12 2.7 12s0 2 .3 3.8c.2 1.5 1.3 2.6 2.8 2.8 1.8.4 6.2.4 6.2.4s4.4 0 6.2-.4c1.5-.2 2.6-1.3 2.8-2.8.3-1.8.3-3.8.3-3.8s0-2-.3-3.8Z"/><path d="m10 9 5 3-5 3z"/></symbol>
     <symbol id="i-soundcloud" viewBox="0 0 24 24"><path d="M4 15a3 3 0 0 1 0-6 4 4 0 0 1 7-2 5 5 0 0 1 9 3 3 3 0 0 1 0 5H4Z"/><path d="M7 17v-5m3 5v-7m3 7V9m3 8v-6m3 6v-4"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m0 0 5-5m-5 5-5-5M4 20h16"/></symbol>
