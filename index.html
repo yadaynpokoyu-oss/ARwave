@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080a08">
+  <title>ARWAVE — музыка без границ</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="titlebar">
+    <div class="titlebar-brand">
+      <img src="assets/logo.jpeg" alt="">
+      <span>ARWAVE</span>
+    </div>
+    <div class="titlebar-title">Музыка без границ</div>
+    <div class="window-controls">
+      <button id="windowMinimize" aria-label="Свернуть"><span>−</span></button>
+      <button id="windowMaximize" aria-label="Развернуть"><span class="maximize-icon"></span></button>
+      <button id="windowClose" class="close" aria-label="Закрыть"><span>×</span></button>
+    </div>
+  </header>
+
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <button id="closeSidebar" class="sidebar-close" aria-label="Закрыть меню" title="Закрыть меню">×</button>
+      <button class="brand" data-tab="home" aria-label="ARWAVE — главная">
+        <img class="brand-logo" src="assets/logo.jpeg" alt="">
+        <span>ARWAVE</span>
+      </button>
+
+      <nav class="nav" aria-label="Основная навигация">
+        <span class="nav-indicator" aria-hidden="true"></span>
+        <button class="nav-item active" data-tab="home">
+          <svg><use href="#i-home"/></svg><span data-i18n="navHome">Главная</span>
+        </button>
+        <button class="nav-item" data-tab="library">
+          <svg><use href="#i-library"/></svg><span data-i18n="navLibrary">Моя музыка</span>
+          <b id="libraryCount">0</b>
+        </button>
+        <button class="nav-item" data-tab="favorites">
+          <svg><use href="#i-heart"/></svg><span data-i18n="navFavorites">Избранное</span>
+        </button>
+        <button class="nav-item" data-tab="recent">
+          <svg><use href="#i-clock"/></svg><span data-i18n="navRecent">Недавние</span>
+        </button>
+        <button class="nav-item" data-tab="youtube">
+          <svg><use href="#i-youtube"/></svg><span data-i18n="navYoutube">YouTube</span>
+        </button>
+        <button class="nav-item" data-tab="soundcloud">
+          <svg><use href="#i-soundcloud"/></svg><span data-i18n="navSoundcloud">SoundCloud</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <svg><use href="#i-settings"/></svg><span data-i18n="navSettings">Настройки</span>
+        </button>
+      </nav>
+
+      <div class="side-label">Плейлисты <button id="newPlaylist" title="Новый плейлист">+</button></div>
+      <div id="playlistNav" class="playlist-nav"></div>
+
+      <button id="uploadSidebar" class="upload-sidebar">
+        <svg><use href="#i-upload"/></svg>
+        <span><strong>Добавить музыку</strong><small>MP3, WAV, FLAC, M4A</small></span>
+      </button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="menuButton" class="icon-button mobile-only" aria-label="Меню">
+          <svg><use href="#i-menu"/></svg>
+        </button>
+        <div class="search-wrap">
+          <svg><use href="#i-search"/></svg>
+          <input id="searchInput" type="search" placeholder="Поиск по музыке..." autocomplete="off" data-i18n-placeholder="search">
+          <kbd>⌘ K</kbd>
+        </div>
+        <div class="top-actions">
+          <button id="themeButton" class="icon-button" title="Сменить тему">
+            <svg><use href="#i-sun"/></svg>
+          </button>
+          <button id="uploadTop" class="primary-button">
+            <svg><use href="#i-plus"/></svg> Загрузить
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section id="home" class="tab-panel active">
+          <div class="hero">
+            <div class="hero-copy">
+              <span class="eyebrow">ВАШЕ ПРОСТРАНСТВО</span>
+              <h1>Музыка,<br><em>которая звучит</em><br>как ты.</h1>
+              <p>Загружайте любимые треки и создавайте свой идеальный саундтрек.</p>
+              <div class="hero-actions">
+                <button id="heroUpload" class="primary-button large">
+                  <svg><use href="#i-upload"/></svg> Добавить музыку
+                </button>
+                <button id="playAll" class="secondary-button large">
+                  <svg><use href="#i-play"/></svg> Слушать всё
+                </button>
+              </div>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+              <div class="vinyl"><div class="vinyl-label"><span>ARWAVE</span></div></div>
+              <div class="float-card card-one"><span>♪</span><small>Любимая музыка</small></div>
+              <div class="float-card card-two"><span>∞</span><small>Без границ</small></div>
+            </div>
+          </div>
+
+          <div class="section-heading">
+            <div><span class="eyebrow">ВАША КОЛЛЕКЦИЯ</span><h2>Недавно добавленные</h2></div>
+            <button class="text-button" data-tab="library">Все треки <span>→</span></button>
+          </div>
+          <div id="recentGrid" class="track-grid empty-state"></div>
+
+          <div class="section-heading">
+            <div><span class="eyebrow">НАСТРОЕНИЕ</span><h2>Быстрый старт</h2></div>
+          </div>
+          <div class="mood-grid">
+            <button class="mood-card purple" data-mood="all"><span>✦</span><div><b>Случайный микс</b><small>Всё, что есть в библиотеке</small></div></button>
+            <button class="mood-card orange" data-mood="favorites"><span>♥</span><div><b>Избранное</b><small>Твои самые любимые треки</small></div></button>
+            <button class="mood-card blue" data-mood="recent"><span>↻</span><div><b>Недавние</b><small>То, что слушали в последний раз</small></div></button>
+          </div>
+        </section>
+
+        <section id="library" class="tab-panel">
+          <div class="page-heading">
+            <div><span class="eyebrow">БИБЛИОТЕКА</span><h1>Моя музыка</h1><p id="librarySubtitle">Добавьте треки, чтобы начать слушать</p></div>
+            <button id="libraryUpload" class="primary-button"><svg><use href="#i-plus"/></svg> Добавить треки</button>
+          </div>
+          <div id="dropZone" class="drop-zone">
+            <span class="drop-icon"><svg><use href="#i-upload"/></svg></span>
+            <div><b>Перетащите музыку сюда</b><small>или нажмите, чтобы выбрать файлы</small></div>
+          </div>
+          <div id="libraryList" class="track-list"></div>
+        </section>
+
+        <section id="favorites" class="tab-panel">
+          <div class="page-heading"><div><span class="eyebrow">СОБРАНО ДЛЯ ВАС</span><h1>Избранное</h1><p>Все треки, которые вы отметили сердцем</p></div></div>
+          <div id="favoritesList" class="track-list"></div>
+        </section>
+
+        <section id="recent" class="tab-panel">
+          <div class="page-heading"><div><span class="eyebrow">СЛУШАЛИ НЕДАВНО</span><h1>Недавние</h1><p>История прослушивания на этом устройстве</p></div></div>
+          <div id="recentList" class="track-list"></div>
+        </section>
+
+        <section id="youtube" class="tab-panel media-tab">
+          <div class="media-toolbar">
+            <div class="media-nav">
+              <button id="youtubeBack" class="icon-button" title="Назад">‹</button>
+              <button id="youtubeForward" class="icon-button" title="Вперёд">›</button>
+              <button id="youtubeReload" class="icon-button" title="Обновить">↻</button>
+            </div>
+            <div class="media-address">
+              <span class="media-service youtube">▶</span>
+              <input id="youtubeUrl" value="https://www.youtube.com" aria-label="Адрес YouTube">
+              <button id="youtubeGo">Открыть</button>
+            </div>
+            <button id="youtubeHome" class="icon-button" title="YouTube главная">⌂</button>
+            <button id="youtubeMini" class="mini-player-button" title="Вывести в мини-проигрыватель">
+              <span>▣</span> Мини-проигрыватель
+            </button>
+          </div>
+          <webview id="youtubeWebview" src="https://www.youtube.com" partition="persist:sonora-youtube" allowpopups></webview>
+        </section>
+
+        <section id="soundcloud" class="tab-panel media-tab">
+          <div class="media-toolbar">
+            <div class="media-nav">
+              <button id="soundcloudBack" class="icon-button" title="Назад">‹</button>
+              <button id="soundcloudForward" class="icon-button" title="Вперёд">›</button>
+              <button id="soundcloudReload" class="icon-button" title="Обновить">↻</button>
+            </div>
+            <div class="media-address">
+              <span class="media-service soundcloud">☁</span>
+              <input id="soundcloudUrl" value="https://soundcloud.com" aria-label="Адрес SoundCloud">
+              <button id="soundcloudGo">Открыть</button>
+            </div>
+            <button id="soundcloudHome" class="icon-button" title="SoundCloud главная">⌂</button>
+          </div>
+          <div class="soundcloud-layout">
+            <webview id="soundcloudWebview" src="https://soundcloud.com" partition="persist:sonora-soundcloud" allowpopups></webview>
+            <aside class="soundcloud-import">
+              <span class="eyebrow">ИМПОРТ ПЛЕЙЛИСТА</span>
+              <h3>Моя музыка из SoundCloud</h3>
+              <p>Войдите в SoundCloud, откройте свой плейлист и нажмите импорт.</p>
+              <button id="importSoundcloud" class="primary-button"><svg><use href="#i-download"/></svg> Импортировать текущий плейлист</button>
+              <div class="soundcloud-import-status"><i></i><span id="soundcloudStatus">Ожидание страницы</span></div>
+              <div id="soundcloudPlaylists" class="soundcloud-playlists"></div>
+              <div id="soundcloudTracks" class="soundcloud-tracks"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="playlist" class="tab-panel">
+          <div class="page-heading"><div><span class="eyebrow">ПЛЕЙЛИСТ</span><h1 id="playlistTitle">Плейлист</h1><p id="playlistSubtitle"></p></div></div>
+          <div id="playlistList" class="track-list"></div>
+        </section>
+
+        <section id="settings" class="tab-panel settings-tab">
+          <div class="page-heading settings-heading">
+            <div><span class="eyebrow" data-i18n="settingsEyebrow">ПЕРСОНАЛИЗАЦИЯ</span><h1 data-i18n="settingsTitle">Настройки ARWAVE</h1><p data-i18n="settingsSubtitle">Сделайте приложение полностью своим</p></div>
+            <button id="settingsReset" class="secondary-button" data-i18n="settingsReset">Сбросить всё</button>
+          </div>
+
+          <div class="settings-layout">
+            <div class="settings-column">
+              <section class="settings-section">
+                <div class="settings-section-title"><span>01</span><div><h2 data-i18n="styleTitle">Готовые стили интерфейса</h2><p data-i18n="styleDesc">Мгновенно меняйте цветовую атмосферу</p></div></div>
+                <div class="settings-style-grid">
+                  <button class="settings-style-card active" data-interface-style="lime"><i class="lime"></i><div><strong>Lime</strong><small>ARWAVE</small></div><b>✓</b></button>
+                  <button class="settings-style-card" data-interface-style="ocean"><i class="ocean"></i><div><strong>Ocean</strong><small>Deep blue</small></div><b>✓</b></button>
+                  <button class="settings-style-card" data-interface-style="sunset"><i class="sunset"></i><div><strong>Sunset</strong><small>Warm neon</small></div><b>✓</b></button>
+                  <button class="settings-style-card" data-interface-style="mono"><i class="mono"></i><div><strong>Mono</strong><small>Clean grey</small></div><b>✓</b></button>
+                  <button class="settings-style-card" data-interface-style="custom"><i class="custom"></i><div><strong>Custom</strong><small>Your accent</small></div><b>✓</b></button>
+                </div>
+                <div class="settings-accent-row"><span data-i18n="accentHue">Цвет вашего акцента</span><output id="settingsAccentOutput">86°</output></div>
+                <input id="settingsAccent" type="range" min="0" max="360" value="86" step="1" aria-label="Цвет акцента">
+              </section>
+            </div>
+
+            <div class="settings-column">
+              <section class="settings-section">
+                <div class="settings-section-title"><span>02</span><div><h2 data-i18n="languageTitle">Язык</h2><p data-i18n="languageDesc">Выберите язык интерфейса</p></div></div>
+                <select id="settingsLanguage" class="settings-select">
+                  <option value="ru">Русский</option>
+                  <option value="en">English</option>
+                </select>
+              </section>
+
+              <section class="settings-section">
+                <div class="settings-section-title"><span>03</span><div><h2 data-i18n="windowTitle">Окно и интерфейс</h2><p data-i18n="windowDesc">Настройте размер и внешний вид</p></div></div>
+                <label class="settings-toggle"><span><b data-i18n="compactMode">Компактный режим</b><small data-i18n="compactModeDesc">Меньше отступы и панели</small></span><input id="settingsCompact" type="checkbox"><i></i></label>
+                <label class="settings-toggle"><span><b data-i18n="cleanFrames">Без лишних рамок</b><small data-i18n="cleanFramesDesc">Чистые границы webview и панелей</small></span><input id="settingsCleanFrames" type="checkbox"><i></i></label>
+                <label class="settings-toggle"><span><b data-i18n="animations">Плавные анимации</b><small data-i18n="animationsDesc">Переходы и движение интерфейса</small></span><input id="settingsAnimations" type="checkbox"><i></i></label>
+                <label class="settings-toggle"><span><b data-i18n="ambient">Фоновое свечение</b><small data-i18n="ambientDesc">Мягкие световые пятна</small></span><input id="settingsAmbient" type="checkbox"><i></i></label>
+                <label class="settings-toggle"><span><b data-i18n="alwaysTop">Поверх других окон</b><small data-i18n="alwaysTopDesc">Оставлять ARWAVE поверх остальных</small></span><input id="settingsAlwaysTop" type="checkbox"><i></i></label>
+                <label class="settings-toggle"><span><b data-i18n="hideSidebar">Скрыть боковую панель</b><small data-i18n="hideSidebarDesc">Максимум места для контента</small></span><input id="settingsHideSidebar" type="checkbox"><i></i></label>
+                <label class="settings-toggle"><span><b data-i18n="discordPresence">Активность в Discord</b><small data-i18n="discordPresenceDesc">Показывать текущий трек, исполнителя и время</small></span><input id="settingsDiscordPresence" type="checkbox"><i></i></label>
+                <div id="discordPresenceStatus" class="discord-presence-status" aria-live="polite"></div>
+                <div class="settings-select-row"><span data-i18n="playerSize">Размер плеера</span><select id="settingsPlayerSize" class="settings-select"><option value="small" data-i18n="playerSmall">Компактный</option><option value="normal" data-i18n="playerNormal">Стандартный</option><option value="large" data-i18n="playerLarge">Большой</option></select></div>
+              </section>
+
+              <section class="settings-section">
+                <div class="settings-section-title"><span>04</span><div><h2 data-i18n="navigationTitle">Навигация и оформление</h2><p data-i18n="navigationDesc">Выберите расположение и вид вкладок</p></div></div>
+                <div class="settings-select-row"><span data-i18n="navigationPosition">Положение вкладок</span><select id="settingsNavPosition" class="settings-select"><option value="left" data-i18n="navigationLeft">Слева</option><option value="top" data-i18n="navigationTop">Сверху</option><option value="bottom" data-i18n="navigationBottom">Снизу</option></select></div>
+                <div class="settings-select-row"><span data-i18n="navigationStyle">Стиль навигации</span><select id="settingsNavStyle" class="settings-select"><option value="classic" data-i18n="navigationClassic">Классический</option><option value="floating" data-i18n="navigationFloating">Стеклянный док</option><option value="segmented" data-i18n="navigationSegmented">Сегменты</option></select></div>
+                <div class="settings-select-row"><span data-i18n="fontTitle">Шрифт интерфейса</span><select id="settingsFont" class="settings-select"><option value="system" data-i18n="fontSystem">Системный</option><option value="rounded" data-i18n="fontRounded">Мягкий</option><option value="technical" data-i18n="fontTechnical">Технический</option></select></div>
+                <div class="settings-range-group"><div><span data-i18n="panelTransparency">Прозрачность панелей</span><output id="settingsTransparencyOutput">92%</output></div><input id="settingsTransparency" type="range" min="35" max="100" step="1" value="92" aria-label="Прозрачность панелей"></div>
+              </section>
+
+              <section class="settings-section">
+                <div class="settings-section-title"><span>05</span><div><h2 data-i18n="developerTitle">Связаться с разработчиком</h2><p data-i18n="developerDesc">Discord: den02110</p></div></div>
+                <button id="developerContact" class="secondary-button" data-i18n="developerCopy">Скопировать имя Discord</button>
+              </section>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <footer class="player" id="player">
+    <div class="now-playing">
+      <div id="playerCover" class="cover"><span>♪</span></div>
+      <div class="track-meta"><strong id="playerTitle">Выберите трек</strong><small id="playerArtist">Ваша музыка</small></div>
+      <button id="likeButton" class="player-icon" title="Избранное"><svg><use href="#i-heart"/></svg></button>
+    </div>
+    <div class="transport">
+      <div class="controls">
+        <button id="shuffleButton" class="player-icon" title="Перемешать"><svg><use href="#i-shuffle"/></svg></button>
+        <button id="prevButton" class="player-icon" title="Предыдущий"><svg><use href="#i-prev"/></svg></button>
+        <button id="playButton" class="play-button" title="Воспроизвести"><svg><use href="#i-play"/></svg></button>
+        <button id="nextButton" class="player-icon" title="Следующий"><svg><use href="#i-next"/></svg></button>
+        <button id="repeatButton" class="player-icon" title="Повтор"><svg><use href="#i-repeat"/></svg><b id="repeatBadge">1</b></button>
+      </div>
+      <div class="progress-now"><span>СЕЙЧАС ИГРАЕТ</span><strong id="progressTitle">Выберите трек</strong></div>
+      <div class="progress-row"><span id="currentTime">0:00</span><input id="progress" type="range" min="0" max="100" value="0" step=".1" aria-label="Позиция"><span id="duration">0:00</span></div>
+    </div>
+    <div class="volume">
+      <button id="muteButton" class="player-icon"><svg><use href="#i-volume"/></svg></button>
+      <input id="volume" type="range" min="0" max="100" value="72" aria-label="Громкость">
+      <button id="queueButton" class="player-icon" title="Очередь"><svg><use href="#i-list"/></svg></button>
+      <button id="soundPlusButton" class="sound-plus-button" title="Sound+">
+        <span class="sound-plus-icon"><i></i><i></i><i></i></span>
+        <span>Sound+</span>
+        <b>›</b>
+      </button>
+    </div>
+  </footer>
+
+  <aside id="soundPanel" class="sound-panel">
+    <div class="sound-panel-header">
+      <div>
+        <span class="eyebrow">ЗВУКОВОЙ СТУДИЯ</span>
+        <h3><span class="sound-plus-icon"><i></i><i></i><i></i></span> Sound+</h3>
+      </div>
+      <button id="closeSound" class="icon-button" aria-label="Закрыть">×</button>
+    </div>
+    <div class="sound-preset-row">
+      <button class="sound-preset active" data-preset="natural">Natural</button>
+      <button class="sound-preset" data-preset="bass">Bass+</button>
+      <button class="sound-preset" data-preset="vocal">Vocal</button>
+    </div>
+    <div class="sound-control">
+      <div class="sound-control-title"><span><b>×</b> Скорость</span><output id="speedOutput">1.00×</output></div>
+      <input id="speedControl" type="range" min="50" max="200" value="100" step="5" aria-label="Скорость воспроизведения">
+      <div class="sound-scale"><span>0.50×</span><span>1.00×</span><span>2.00×</span></div>
+    </div>
+    <div class="sound-control">
+      <div class="sound-control-title"><span><b>◉</b> Бас-буст</span><output id="bassOutput">+0 dB</output></div>
+      <input id="bassControl" type="range" min="0" max="15" value="0" step="1" aria-label="Бас-буст">
+      <div class="sound-scale"><span>0 dB</span><span>+7 dB</span><span>+15 dB</span></div>
+    </div>
+    <div class="sound-control">
+      <div class="sound-control-title"><span><b>≋</b> Высокие</span><output id="trebleOutput">0 dB</output></div>
+      <input id="trebleControl" type="range" min="-8" max="8" value="0" step="1" aria-label="Высокие частоты">
+      <div class="sound-scale"><span>-8 dB</span><span>0 dB</span><span>+8 dB</span></div>
+    </div>
+    <div class="sound-control">
+      <div class="sound-control-title"><span><b>◌</b> Пространство</span><output id="spaceOutput">0%</output></div>
+      <input id="spaceControl" type="range" min="0" max="100" value="0" step="5" aria-label="Пространство">
+      <div class="sound-scale"><span>Сухо</span><span>Студия</span><span>Космос</span></div>
+    </div>
+    <button id="resetSound" class="sound-reset">Сбросить настройки</button>
+  </aside>
+
+  <aside id="queuePanel" class="queue-panel">
+    <div class="queue-header"><div><span class="eyebrow">СЕЙЧАС ИГРАЕТ</span><h3>Очередь</h3></div><button id="closeQueue" class="icon-button">×</button></div>
+    <div id="queueList"></div>
+  </aside>
+
+  <div id="trackContextMenu" class="track-context-menu" role="menu" hidden>
+    <button type="button" role="menuitem" data-action="rename" data-i18n="renameTrack">Переименовать</button>
+    <button type="button" role="menuitem" data-action="add-to-playlist" data-i18n="addToPlaylist">Добавить в плейлист</button>
+    <button type="button" role="menuitem" data-action="remove-from-playlist" data-i18n="removeFromPlaylist" hidden>Убрать из плейлиста</button>
+    <button type="button" role="menuitem" data-action="toggle-favorite" id="trackFavoriteAction">В избранное</button>
+    <button type="button" role="menuitem" class="context-danger" data-action="delete" data-i18n="deleteFromLibrary">Удалить из библиотеки</button>
+  </div>
+
+  <dialog id="renameTrackDialog">
+    <form id="renameTrackForm" class="track-dialog-form">
+      <h3 data-i18n="renameTrackHeading">Переименовать трек</h3>
+      <label class="track-dialog-field"><span data-i18n="trackTitleLabel">Название</span><input id="renameTrackTitle" maxlength="160" required></label>
+      <label class="track-dialog-field"><span data-i18n="trackArtistLabel">Исполнитель</span><input id="renameTrackArtist" maxlength="160"></label>
+      <div class="dialog-actions">
+        <button id="renameTrackCancel" type="button" class="secondary-button" data-i18n="cancelAction">Отмена</button>
+        <button type="submit" class="primary-button" data-i18n="saveAction">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="deleteTrackDialog">
+    <form id="deleteTrackForm" class="track-dialog-form">
+      <h3 data-i18n="deleteTrackHeading">Удалить трек?</h3>
+      <p class="delete-track-name" id="deleteTrackName"></p>
+      <p data-i18n="deleteTrackWarning">Трек будет удалён из библиотеки и всех плейлистов. Исходный файл на компьютере не затронется.</p>
+      <div class="dialog-actions">
+        <button id="deleteTrackCancel" type="button" class="secondary-button" data-i18n="cancelAction">Отмена</button>
+        <button type="submit" class="primary-button danger-button" data-i18n="deleteAction">Удалить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="playlistDialog">
+    <form method="dialog" id="playlistForm">
+      <h3>Новый плейлист</h3><p>Дайте ему имя — и добавляйте любимые треки.</p>
+      <input id="playlistName" name="name" maxlength="30" placeholder="Название плейлиста" required>
+      <div class="dialog-actions"><button id="playlistCancel" type="button" class="secondary-button">Отмена</button><button value="create" class="primary-button">Создать</button></div>
+    </form>
+  </dialog>
+
+  <input id="fileInput" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac" multiple hidden>
+  <div id="toast" class="toast"></div>
+  <audio id="audio"></audio>
+  <script src="https://w.soundcloud.com/player/api.js"></script>
+
+  <svg class="svg-defs" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.8 12 3l9 7.8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 4v16M9 4v16M14 7l5-2v13l-5 2z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m0 0L7 8m5-5 5 5M4 15v5h16v-5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 7h3c4 0 6 10 10 10h3m-3-3 3 3-3 3M4 17h3c1.5 0 2.8-1.4 4-3m2-4c1.2-1.6 2.5-3 4-3h3m-3-3 3 3-3 3"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14M18 6l-9 6 9 6z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14M6 6l9 6-9 6z"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M5 9v6h4l5 4V5L9 9zM18 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-youtube" viewBox="0 0 24 24"><path d="M21 8.2c-.2-1.5-1.3-2.6-2.8-2.8C16.4 5 12 5 12 5s-4.4 0-6.2.4C4.3 5.6 3.2 6.7 3 8.2 2.7 10 2.7 12 2.7 12s0 2 .3 3.8c.2 1.5 1.3 2.6 2.8 2.8 1.8.4 6.2.4 6.2.4s4.4 0 6.2-.4c1.5-.2 2.6-1.3 2.8-2.8.3-1.8.3-3.8.3-3.8s0-2-.3-3.8Z"/><path d="m10 9 5 3-5 3z"/></symbol>
+    <symbol id="i-soundcloud" viewBox="0 0 24 24"><path d="M4 15a3 3 0 0 1 0-6 4 4 0 0 1 7-2 5 5 0 0 1 9 3 3 3 0 0 1 0 5H4Z"/><path d="M7 17v-5m3 5v-7m3 7V9m3 8v-6m3 6v-4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m0 0 5-5m-5 5-5-5M4 20h16"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
+  </svg>
+  <script src="app.js"></script>
+</body>
+</html>

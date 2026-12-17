@@ -1,0 +1,51 @@
+{
+  "name": "arwave",
+  "version": "1.0.0",
+  "description": "ARWAVE — локальный музыкальный плеер",
+  "license": "SEE LICENSE IN LICENSE",
+  "main": "main.js",
+  "author": "ARWAVE",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.sonora.music",
+    "productName": "ARWAVE",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "styles.css",
+      "app.js",
+      "main.js",
+      "preload.js",
+      "splash.html",
+      "splash.css",
+      "mini-player.html",
+      "mini-player.css",
+      "LICENSE",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ARWAVE"
+    }
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12",
+    "sharp": "^0.34.5"
+  },
+  "dependencies": {
+    "@xhayper/discord-rpc": "^1.5.1"
+  }
+}

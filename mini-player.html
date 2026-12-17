@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARWAVE Mini Player</title>
+  <link rel="stylesheet" href="mini-player.css">
+</head>
+<body>
+  <main class="mini-player">
+    <header class="mini-header">
+      <div class="mini-brand">
+        <span class="mini-logo"><i></i><i></i><i></i></span>
+        <span id="miniTitle">YouTube</span>
+      </div>
+      <span class="mini-status"><i></i> Поверх всех окон</span>
+    </header>
+    <webview id="miniWebview" partition="persist:sonora-youtube" httpreferrer="https://www.youtube.com/" allowpopups></webview>
+  </main>
+  <script>
+    const params=new URLSearchParams(location.search);
+    const webview=document.querySelector('#miniWebview');
+    const title=document.querySelector('#miniTitle');
+    webview.src=params.get('url') || 'https://www.youtube.com';
+    webview.addEventListener('dom-ready',()=>{
+      webview.executeJavaScript(`window.dispatchEvent(new Event('resize')); true`).catch(()=>{});
+    });
+    title.textContent=params.get('title') || 'YouTube';
+    document.title=`ARWAVE — ${title.textContent}`;
+    webview.addEventListener('dom-ready',()=>{
+      webview.insertCSS(`
+        ytd-app>#content,
+        #masthead-container,
+        #guide,
+        #secondary,
+        #related,
+        #comments,
+        #below,
+        ytd-engagement-panel-section-list-renderer,
+        ytd-merch-shelf-renderer{display:none!important}
+        html,body,ytd-app,#content,#page-manager,#primary,#primary-inner,
+        ytd-watch-flexy,#player,#player-container-outer,#player-container,
+        #movie_player{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;background:#000!important}
+        ytd-watch-flexy{display:block!important}
+        #player-container-outer,#player-container{position:absolute!important;inset:0!important}
+        #movie_player{position:absolute!important;inset:0!important}
+      `).catch(()=>{});
+      webview.executeJavaScript(`window.dispatchEvent(new Event('resize')); true`).catch(()=>{});
+    });
+  </script>
+</body>
+</html>

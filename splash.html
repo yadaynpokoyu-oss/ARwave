@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARWAVE</title>
+  <link rel="stylesheet" href="splash.css">
+</head>
+<body>
+  <main class="splash">
+    <div class="noise"></div>
+    <div class="glow glow-one"></div>
+    <div class="glow glow-two"></div>
+
+    <div class="logo-wrap">
+      <div class="rings"><i></i><i></i><i></i></div>
+      <img src="assets/logo.jpeg" alt="ARWAVE">
+      <span class="scan"></span>
+    </div>
+
+    <div class="brand">
+      <span>ARWAVE</span>
+      <small>МУЗЫКА БЕЗ ГРАНИЦ</small>
+    </div>
+
+    <div class="wave" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+
+    <section class="loading">
+      <div class="status-row">
+        <span id="status">Запускаем ARWAVE</span>
+        <b id="percent">0%</b>
+      </div>
+      <div class="track"><div id="bar"></div><span id="pulse"></span></div>
+      <p id="detail">Подготавливаем всё необходимое</p>
+    </section>
+
+    <section class="check-list" aria-label="Результаты проверки">
+      <div class="check-row" data-check="resources"><i></i><span>Файлы приложения</span><b>Ожидание</b></div>
+      <div class="check-row" data-check="audio"><i></i><span>Аудио движок</span><b>Ожидание</b></div>
+      <div class="check-row" data-check="library"><i></i><span>Музыкальная библиотека</span><b>Ожидание</b></div>
+      <div class="check-row" data-check="preferences"><i></i><span>Настройки</span><b>Ожидание</b></div>
+      <div class="check-row" data-check="youtube"><i></i><span>YouTube</span><b>Ожидание</b></div>
+      <div class="check-row" data-check="soundcloud"><i></i><span>SoundCloud</span><b>Ожидание</b></div>
+      <div class="check-row" data-check="sessions"><i></i><span>Сохранённые входы</span><b>Ожидание</b></div>
+    </section>
+
+    <footer>
+      <span><i></i> Локальный плеер</span>
+      <span>v1.0</span>
+    </footer>
+  </main>
+
+  <script>
+    const status = document.querySelector('#status');
+    const detail = document.querySelector('#detail');
+    const percent = document.querySelector('#percent');
+    const bar = document.querySelector('#bar');
+    const pulse = document.querySelector('#pulse');
+
+    window.arwaveSplash = {
+      setProgress(value, nextStatus, nextDetail) {
+        const safeValue = Math.max(0, Math.min(100, value));
+        status.textContent = nextStatus;
+        detail.textContent = nextDetail;
+        percent.textContent = `${safeValue}%`;
+        bar.style.width = `${safeValue}%`;
+        pulse.style.left = `${safeValue}%`;
+      },
+
+      checkAudio() {
+        const audio = new Audio();
+        const formats={
+          mp3:'audio/mpeg',
+          wav:'audio/wav',
+          flac:'audio/flac',
+          m4a:'audio/mp4',
+          ogg:'audio/ogg'
+        };
+        const supported=Object.entries(formats)
+          .filter(([,mime])=>audio.canPlayType(mime))
+          .map(([name])=>name);
+        return {ok:supported.includes('mp3')||supported.includes('wav'),supported};
+      },
+
+      async checkLibrary() {
+        return new Promise(resolve => {
+          const request = indexedDB.open('sonora-db', 1);
+          request.onupgradeneeded = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains('tracks')) {
+              db.createObjectStore('tracks', { keyPath: 'id' });
+            }
+          };
+          request.onsuccess = () => {
+            const db = request.result;
+            const tx = db.transaction('tracks', 'readonly');
+            const count = tx.objectStore('tracks').count();
+            count.onsuccess = () => resolve({ok:true,count:count.result});
+            count.onerror = () => resolve({ok:false,count:0});
+          };
+          request.onerror = () => resolve({ok:false,count:0});
+        });
+      },
+
+      checkPreferences() {
+        try{
+          const key='__sonora_startup_check__';
+          localStorage.setItem(key,'ok');
+          const ok=localStorage.getItem(key)==='ok';
+          localStorage.removeItem(key);
+          return {ok,hasPrefs:Boolean(localStorage.getItem('sonora-prefs'))};
+        }catch{
+          return {ok:false,hasPrefs:false};
+        }
+      },
+
+      setCheck(id, state, detail) {
+        const row=document.querySelector(`.check-row[data-check="${id}"]`);
+        if(!row)return;
+        row.dataset.state=state;
+        row.querySelector('b').textContent=detail;
+      }
+    };
+  </script>
+</body>
+</html>
