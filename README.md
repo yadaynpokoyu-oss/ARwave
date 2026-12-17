@@ -8,11 +8,16 @@ ARWAVE — музыкальный плеер для Windows, который об
 плейлисты и любимые треки в одном удобном приложении. Добавляй свою коллекцию,
 настраивай звучание и внешний вид под себя.
 
+> **Альфа-версия v1.0.0 Alpha.** Возможны ошибки и нестабильная работа.
+> Если найдёшь баг или понадобится помощь, напиши разработчику в Discord:
+> **den02110**.
+
 ### Скачать
 
 Открой [последний релиз ARWAVE](https://github.com/pedikGAY1448/ARwave/releases/latest)
-и скачай установщик для Windows. Если релиз ещё не опубликован, установщик
-появится здесь после его добавления.
+и скачай `ARWAVE Setup 1.0.0-alpha.exe`. Запусти установщик, заверши установку
+и открой ARWAVE через ярлык. Node.js или дополнительные команды не нужны.
+Если релиз ещё не опубликован, установщик появится здесь после его добавления.
 
 ### Возможности
 
@@ -28,9 +33,9 @@ ARWAVE — музыкальный плеер для Windows, который об
 
 ### Быстрый старт
 
-1. Скачай и установи последнюю версию ARWAVE.
-2. Открой приложение и нажми **Добавить музыку**.
-3. Выбери аудиофайлы — они появятся в библиотеке.
+1. Скачай и запусти установщик `ARWAVE Setup 1.0.0-alpha.exe`.
+2. Заверши установку и открой ARWAVE через ярлык.
+3. Нажми **Добавить музыку** и выбери аудиофайлы.
 4. Нажми на трек, чтобы начать воспроизведение. Для дополнительных действий
    щёлкни по нему правой кнопкой мыши.
 5. Создавай плейлисты и настраивай плеер во вкладке **Настройки**.
@@ -38,26 +43,11 @@ ARWAVE — музыкальный плеер для Windows, который об
 Локальная музыка хранится в библиотеке приложения. Удаление трека из библиотеки
 не удаляет исходный файл с диска.
 
-### Запуск из исходников
-
-Установи Node.js с npm, затем выполни:
-
-```bash
-npm ci
-npm start
-```
-
-Для сборки установщика Windows:
-
-```bash
-npm run dist
-```
-
 ### Автор и связь
 
 - Автор: **Fl1ntyyy1337**
 - GitHub: [pedikGAY1448](https://github.com/pedikGAY1448)
-- Discord: **den02110**
+- Discord для вопросов и сообщений об ошибках: **den02110**
 
 ### Лицензия
 
@@ -69,11 +59,15 @@ ARWAVE is a Windows music player that brings your local music, playlists, and
 favorite tracks together in one convenient app. Add your collection and tailor
 the sound and interface to your taste.
 
+> **Alpha release: v1.0.0 Alpha.** Bugs and instability are possible.
+> For bug reports or help, contact the developer on Discord: **den02110**.
+
 ### Download
 
 Visit the [latest ARWAVE release](https://github.com/pedikGAY1448/ARwave/releases/latest)
-to download the Windows installer. If no release has been published yet, the
-installer will appear there once it is available.
+and download `ARWAVE Setup 1.0.0-alpha.exe`. Run the installer, complete setup,
+and launch ARWAVE from its shortcut. No Node.js or command-line steps are needed.
+If no release has been published yet, the installer will appear there once it is available.
 
 ### Features
 
@@ -89,35 +83,20 @@ installer will appear there once it is available.
 
 ### Getting started
 
-1. Download and install the latest version of ARWAVE.
-2. Open the app and click **Add music**.
-3. Select audio files to add them to your library.
+1. Download and run `ARWAVE Setup 1.0.0-alpha.exe`.
+2. Complete setup and launch ARWAVE from its shortcut.
+3. Click **Add music** and select audio files to add them to your library.
 4. Click a track to play it. Right-click a track for more actions.
 5. Create playlists and customize the player in **Settings**.
 
 Local music is stored in the app's library. Removing a track from the library
 does not delete its original file from your computer.
 
-### Run from source
-
-Install Node.js with npm, then run:
-
-```bash
-npm ci
-npm start
-```
-
-To build the Windows installer:
-
-```bash
-npm run dist
-```
-
 ### Author and contact
 
 - Author: **Fl1ntyyy1337**
 - GitHub: [pedikGAY1448](https://github.com/pedikGAY1448)
-- Discord: **den02110**
+- Discord for questions and bug reports: **den02110**
 
 ### License
 

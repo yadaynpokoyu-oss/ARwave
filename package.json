@@ -1,7 +1,7 @@
 {
   "name": "arwave",
-  "version": "1.0.0",
-  "description": "ARWAVE — локальный музыкальный плеер",
+  "version": "1.0.0-alpha",
+  "description": "ARWAVE — музыкальный плеер для Windows | A music player for Windows",
   "license": "SEE LICENSE IN LICENSE",
   "main": "main.js",
   "author": "ARWAVE",

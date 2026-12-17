@@ -303,7 +303,7 @@ function bind(){
   $('#dropZone').ondragleave=()=>$('#dropZone').classList.remove('drag');
   $('#dropZone').ondrop=e=>{e.preventDefault();$('#dropZone').classList.remove('drag');addFiles(e.dataTransfer.files);}
   $('#searchInput').oninput=renderSearch;
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTrackContextMenu();if((e.metaKey||e.ctrlKey)&&e.key.toLower==='k'){e.preventDefault();$('#searchInput').focus()}if(e.code==='Space'&&e.target.tagName!=='INPUT'){e.preventDefault();togglePlay()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTrackContextMenu();if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#searchInput').focus()}if(e.code==='Space'&&e.target.tagName!=='INPUT'){e.preventDefault();togglePlay()}});
   $('#playButton').onclick=togglePlay;$('#prevButton').onclick=prev;$('#nextButton').onclick=next;
   $('#shuffleButton').onclick=()=>{state.shuffle=!state.shuffle;$('#shuffleButton').classList.toggle('active',state.shuffle);toast(state.shuffle?'Перемешивание включено':'Перемешивание выключено');};
   $('#repeatButton').onclick=()=>{state.repeat=(state.repeat+1)%3;$('#repeatButton').classList.toggle('active',state.repeat>0);$('#repeatBadge').textContent=state.repeat===1?'1':'A';toast(['Повтор выключен','Повтор трека','Повтор списка'][state.repeat]);};
@@ -410,20 +410,33 @@ let soundCloudWidgetReady;
 
 function ensureSoundCloudWidget(){
   if(soundCloudWidgetReady)return soundCloudWidgetReady;
-  soundCloudWidgetReady=new Promise((resolve,reject)=>{
+  let iframe;
+  let timeout;
+  let ready;
+  const pending=new Promise((resolve,reject)=>{
     if(!window.SC?.Widget){reject(new Error('SoundCloud Widget API недоступен'));return;}
-    const iframe=document.createElement('iframe');
+    iframe=document.createElement('iframe');
     iframe.id='soundcloudWidget';
     iframe.src='https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false';
     iframe.style.cssText='position:fixed;width:1px;height:1px;left:-20px;top:-20px;opacity:0;pointer-events:none';
     document.body.appendChild(iframe);
     soundCloudWidget=window.SC.Widget(iframe);
-    const timeout=setTimeout(()=>reject(new Error('SoundCloud не ответил')),12000);
-    soundCloudWidget.bind(window.SC.Widget.Events.READY,()=>{
+    const events=window.SC.Widget.Events;
+    ready=()=>{
       clearTimeout(timeout);
       bindSoundCloudEvents();
       resolve(soundCloudWidget);
-    });
+    };
+    timeout=setTimeout(()=>reject(new Error('SoundCloud не ответил')),12000);
+    soundCloudWidget.bind(events.READY,ready);
+  });
+  soundCloudWidgetReady=pending.catch(error=>{
+    clearTimeout(timeout);
+    if(ready&&window.SC?.Widget?.Events)soundCloudWidget?.unbind(window.SC.Widget.Events.READY,ready);
+    iframe?.remove();
+    soundCloudWidget=null;
+    soundCloudWidgetReady=null;
+    throw error;
   });
   return soundCloudWidgetReady;
 }
@@ -457,14 +470,24 @@ function bindSoundCloudEvents(){
 function loadSoundCloudSounds(widget,url){
   return new Promise((resolve,reject)=>{
     const events=window.SC.Widget.Events;
-    const timeout=setTimeout(()=>reject(new Error('Не удалось прочитать плейлист')),12000);
-    const ready=()=>{
+    let settled=false;
+    let timeout;
+    const finish=(error,sounds)=>{
+      if(settled)return;
+      settled=true;
       clearTimeout(timeout);
       widget.unbind(events.READY,ready);
-      widget.getSounds(sounds=>resolve(sounds||[]));
+      if(error)reject(error);
+      else resolve(sounds||[]);
     };
+    const ready=()=>{
+      try{widget.getSounds(sounds=>finish(null,sounds));}
+      catch(error){finish(error);}
+    };
+    timeout=setTimeout(()=>finish(new Error('Не удалось прочитать плейлист')),12000);
     widget.bind(events.READY,ready);
-    widget.load(url,{auto_play:false});
+    try{widget.load(url,{auto_play:false});}
+    catch(error){finish(error);}
   });
 }
 
@@ -473,7 +496,11 @@ async function importCurrentSoundCloud(){
   const status=$('#soundcloudStatus');
   let url;
   try{url=webview.getURL();}catch{return toast('Встроенный SoundCloud ещё загружается');}
-  if(!url||!new URL(url).hostname.includes('soundcloud.com')){
+  let playlistUrl;
+  try{playlistUrl=new URL(url);}catch{}
+  const isSoundCloud=playlistUrl?.protocol==='https:'&&
+    (playlistUrl.hostname==='soundcloud.com'||playlistUrl.hostname.endsWith('.soundcloud.com'));
+  if(!isSoundCloud){
     status.textContent='Откройте плейлист на SoundCloud';
     toast('Сначала откройте плейлист SoundCloud');
     return;
@@ -497,14 +524,14 @@ async function importCurrentSoundCloud(){
         source:'soundcloud',
         added:Date.now()
       };
+      await db.put(track);
       if(!existing)state.tracks.unshift(track);
       trackIds.push(id);
-      await db.put(track).catch(()=>toast('Не удалось сохранить трек SoundCloud'));
     }
-    const path=new URL(url).pathname.split('/').filter(Boolean);
+    const path=playlistUrl.pathname.split('/').filter(Boolean);
     const rawName=path[path.length-1]||'SoundCloud плейлист';
     const name=decodeURIComponent(rawName).replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
-    const playlist={id:crypto.randomUUID(),name,url,trackIds};
+    const playlist={id:crypto.randomUUID(),name,url:playlistUrl.href,trackIds};
     state.soundcloudPlaylists.unshift(playlist);
     state.soundcloudActive=playlist.id;
     savePrefs();
@@ -841,7 +868,10 @@ function renderRows(el,list,playlistContext=null){
         e.stopPropagation();
         const bounds=e.target.closest('.row-menu').getBoundingClientRect();
         showTrackContextMenu(r.dataset.id,playlistContext,bounds.left,bounds.bottom);
-      }else playTrack(r.dataset.id);
+      }else{
+        state.queue=[...list];
+        playTrack(r.dataset.id);
+      }
     };
   });
 }
