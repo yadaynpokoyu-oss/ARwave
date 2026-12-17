@@ -14,7 +14,7 @@ ARWAVE — музыкальный плеер для Windows, который об
 
 ### Скачать
 
-Открой [последний релиз ARWAVE](https://github.com/pedikGAY1448/ARwave/releases/latest)
+Открой [последний релиз ARWAVE](https://github.com/yadaynpokoyu-oss/ARwave/releases/latest)
 и скачай `ARWAVE Setup 1.0.0-alpha.exe`. Запусти установщик, заверши установку
 и открой ARWAVE через ярлык. Node.js или дополнительные команды не нужны.
 Если релиз ещё не опубликован, установщик появится здесь после его добавления.
@@ -46,7 +46,7 @@ ARWAVE — музыкальный плеер для Windows, который об
 ### Автор и связь
 
 - Автор: **Fl1ntyyy1337**
-- GitHub: [pedikGAY1448](https://github.com/pedikGAY1448)
+- GitHub: [yadaynpokoyu-oss](https://github.com/yadaynpokoyu-oss)
 - Discord для вопросов и сообщений об ошибках: **den02110**
 
 ### Лицензия
@@ -64,7 +64,7 @@ the sound and interface to your taste.
 
 ### Download
 
-Visit the [latest ARWAVE release](https://github.com/pedikGAY1448/ARwave/releases/latest)
+Visit the [latest ARWAVE release](https://github.com/yadaynpokoyu-oss/ARwave/releases/latest)
 and download `ARWAVE Setup 1.0.0-alpha.exe`. Run the installer, complete setup,
 and launch ARWAVE from its shortcut. No Node.js or command-line steps are needed.
 If no release has been published yet, the installer will appear there once it is available.
@@ -95,7 +95,7 @@ does not delete its original file from your computer.
 ### Author and contact
 
 - Author: **Fl1ntyyy1337**
-- GitHub: [pedikGAY1448](https://github.com/pedikGAY1448)
+- GitHub: [yadaynpokoyu-oss](https://github.com/yadaynpokoyu-oss)
 - Discord for questions and bug reports: **den02110**
 
 ### License
