@@ -24,7 +24,10 @@ ARWAVE — музыкальный плеер для Windows и Android. Доба
 - Добавление своей музыки: MP3, WAV, FLAC, M4A, OGG и AAC.
 - Плейлисты, избранное, недавние треки и очередь воспроизведения.
 - Перемотка, случайный порядок, повтор трека и повтор списка.
-- Настройки звучания и оформления.
+- Мультитрековый редактор: перемещение, обрезка, разделение клипов, громкость,
+  плавные переходы, предпрослушивание и скачивание микса в MP3.
+- Настройки звучания и оформления, включая автоматическое приглушение музыки
+  при звуках Discord в Windows.
 
 ### Начало работы
 
@@ -34,6 +37,9 @@ ARWAVE — музыкальный плеер для Windows и Android. Доба
 4. Создавай плейлисты и настраивай приложение в **Настройках**.
 
 Удаление трека из библиотеки ARWAVE не удаляет исходный аудиофайл.
+
+Экспорт MP3 использует [lamejs](https://github.com/shijinyu/lamejs), библиотеку
+под лицензией LGPL-3.0. Текст лицензии включён в пакет приложения.
 
 ### Помощь
 
@@ -62,7 +68,10 @@ and choose the file for your device:
 - Add your own MP3, WAV, FLAC, M4A, OGG, and AAC music.
 - Playlists, favorites, recently played tracks, and a playback queue.
 - Seek, shuffle, repeat a track, or repeat the playlist.
-- Sound and appearance settings.
+- Multitrack editor with clip moving, trimming, splitting, volume, fades,
+  mix preview, and downloadable MP3 export.
+- Sound and appearance settings, including automatic music ducking during
+  Discord audio on Windows.
 
 ### Getting started
 
@@ -72,6 +81,9 @@ and choose the file for your device:
 4. Create playlists and customize the app in **Settings**.
 
 Removing a track from the ARWAVE library does not delete the original audio file.
+
+MP3 export uses [lamejs](https://github.com/shijinyu/lamejs), licensed under
+LGPL-3.0. Its license text is included with the app.
 
 ### Help
 

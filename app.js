@@ -2,22 +2,38 @@ const $ = (s, p = document) => p.querySelector(s);
 const $$ = (s, p = document) => [...p.querySelectorAll(s)];
 const audio = $('#audio');
 const isMobileApp = window.arwaveMobileApp === true;
+const isWindowsDesktop = !isMobileApp&&window.arwaveWindow?.platform==='win32';
 const DEFAULT_SETTINGS = {
   style:'lime', language:'ru', compact:true, cleanFrames:true,
-  animations:true, ambient:true, alwaysTop:false, hideSidebar:false, discordPresence:true,
+  animations:true, ambient:true, alwaysTop:false, hideSidebar:false, discordPresence:true, discordDucking:true,
   playerSize:'normal', accentHue:86, navPosition:'left', navStyle:'classic',
   font:'system', panelTransparency:92
 };
-const state = { tracks: [], current: null, queue: [], favorites: new Set(), recent: [], playlists: [], soundcloudPlaylists: [], soundcloudActive: null, shuffle: false, repeat: 0, volume: .72, position: 0, playing: false, tab: 'home', playlistId: null, discordStatus:'connecting', settings:{...DEFAULT_SETTINGS}, sound: { speed: 1, bass: 0, treble: 0, space: 0 } };
+const state = { tracks: [], current: null, queue: [], favorites: new Set(), recent: [], playlists: [], soundcloudPlaylists: [], soundcloudActive: null, shuffle: false, repeat: 0, volume: .72, position: 0, playing: false, tab: 'home', playlistId: null, discordStatus:'connecting', discordAudio:{status:'disabled',active:false,error:''}, settings:{...DEFAULT_SETTINGS}, sound: { speed: 1, bass: 0, treble: 0, space: 0, echo: 0 } };
 let activeTrackMenuContext = null;
 let pendingRenameTrackId = null;
 let pendingDeleteTrackId = null;
+let pendingTrackCover = null;
+let removePendingTrackCover = false;
+let pendingCoverPreviewUrl = null;
+const trackCoverUrls = new WeakMap();
 const colors = [['#8a57ff','#27203d'],['#ff6579','#442232'],['#40b9ff','#193a55'],['#ffb74b','#4a3522'],['#45db9b','#1d3f35'],['#d867ff','#40244a']];
-const tabOrder = ['home','library','favorites','recent','youtube','soundcloud','settings','playlist'];
+const tabOrder = ['home','library','favorites','recent','musicEditor','downloads','youtube','soundcloud','settings','playlist'];
 const i18n={
   ru:{
     navHome:'Главная',navLibrary:'Моя музыка',navFavorites:'Избранное',navRecent:'Недавние',
+    navMusicEditor:'Редактор музыки',navMusicEditorMobile:'Редактор',
+    navDownloads:'Скачать музыку',navDownloadsMobile:'Скачать',
     navYoutube:'YouTube',navSoundcloud:'SoundCloud',navSettings:'Настройки',
+    downloadsEyebrow:'МУЗЫКАЛЬНЫЕ ИСТОЧНИКИ',downloadsTitle:'Скачать музыку',
+    downloadsSubtitle:'Откройте сайт, скачайте разрешённый аудиофайл и добавьте его в библиотеку.',
+    sefonTitle:'Музыка на Sefon',
+    sefonDescription:'Сайт откроется в браузере. Скачивайте только музыку, которую разрешено сохранять.',
+    openSefon:'Открыть Sefon.pro ↗',addToLibraryEyebrow:'ВАША БИБЛИОТЕКА',
+    importDownloadedTitle:'Добавить скачанную музыку',
+    importDownloadedDescription:'Выберите аудиофайл на устройстве. После импорта он появится во вкладке «Моя музыка».',
+    chooseAudioFiles:'Выбрать аудиофайлы',
+    echoLabel:'Эхо',
     search:'Поиск по музыке...',settingsEyebrow:'ПЕРСОНАЛИЗАЦИЯ',
     settingsTitle:'Настройки ARWAVE',settingsSubtitle:'Сделайте приложение полностью своим',
     settingsReset:'Сбросить всё',
@@ -41,22 +57,44 @@ const i18n={
     fontTitle:'Шрифт интерфейса',fontSystem:'Системный',fontRounded:'Мягкий',fontTechnical:'Технический',
     panelTransparency:'Прозрачность панелей',
     discordPresence:'Активность в Discord',discordPresenceDesc:'Показывать трек и время, когда Discord запущен',
+    discordDucking:'Приглушать музыку при звуке Discord',
+    discordDuckingDesc:'Только Windows · тише, пока Discord воспроизводит звук',
+    discordDuckingDisabled:'Автоприглушение выключено',
+    discordDuckingStarting:'Подключение к аудиосессии Discord…',
+    discordDuckingReady:'Ожидание звука Discord',
+    discordDuckingActive:'Звук Discord обнаружен · музыка приглушена',
+    discordDuckingUnavailable:'Не удалось запустить монитор звука Discord',
     developerTitle:'Связаться с разработчиком',developerDesc:'Discord: den02110',developerCopy:'Скопировать имя Discord',
     playerSize:'Размер плеера',playerSmall:'Компактный',playerNormal:'Стандартный',playerLarge:'Большой',
-    trackActions:'Действия с треком',renameTrack:'Переименовать',addToPlaylist:'Добавить в плейлист',removeFromPlaylist:'Убрать из плейлиста',
+    trackActions:'Действия с треком',renameTrack:'Теги и обложка',addToPlaylist:'Добавить в плейлист',removeFromPlaylist:'Убрать из плейлиста',
     addToFavorites:'В избранное',removeFromFavorites:'Убрать из избранного',deleteFromLibrary:'Удалить из библиотеки',
-    renameTrackHeading:'Переименовать трек',trackTitleLabel:'Название',trackArtistLabel:'Исполнитель',
+    renameTrackHeading:'Теги и обложка',trackTitleLabel:'Название',trackArtistLabel:'Исполнитель',
+    trackAlbumLabel:'Альбом',coverImageLabel:'Обложка альбома',chooseCover:'Выбрать обложку',
+    removeCover:'Убрать обложку',coverFileInvalid:'Выберите изображение JPG, PNG или WebP',
+    coverFileTooLarge:'Размер обложки не должен превышать 8 МБ',
+    tagsStayInLibrary:'Изменения сохраняются в ARWAVE и не меняют исходный аудиофайл.',
     cancelAction:'Отмена',saveAction:'Сохранить',deleteTrackHeading:'Удалить трек?',
     deleteTrackWarning:'Трек будет удалён из библиотеки и всех плейлистов. Исходный файл на компьютере не затронется.',
     deleteAction:'Удалить',trackRenamed:'Изменения сохранены',trackRenameFailed:'Не удалось сохранить изменения',
     trackDeleted:'Трек удалён из библиотеки',trackDeleteFailed:'Не удалось удалить трек',
     trackRemovedFromPlaylist:'Трек удалён из плейлиста',trackPlaylistMissing:'Плейлист больше не найден',
     expandPlayer:'Открыть проигрыватель',collapsePlayer:'Свернуть проигрыватель',
-    mobileImportHeading:'Выберите музыку на телефоне',mobileImportHint:'Поддерживаются MP3, WAV, FLAC, M4A, OGG и AAC'
+    mobileImportHeading:'Выберите музыку на телефоне',mobileImportHint:'Выберите аудиофайлы в приложении «Файлы» или системном файловом окне'
   },
   en:{
     navHome:'Home',navLibrary:'My music',navFavorites:'Favorites',navRecent:'Recent',
+    navMusicEditor:'Music editor',navMusicEditorMobile:'Editor',
+    navDownloads:'Download music',navDownloadsMobile:'Downloads',
     navYoutube:'YouTube',navSoundcloud:'SoundCloud',navSettings:'Settings',
+    downloadsEyebrow:'MUSIC SOURCES',downloadsTitle:'Download music',
+    downloadsSubtitle:'Open the website, download audio you are allowed to save, and add it to your library.',
+    sefonTitle:'Music on Sefon',
+    sefonDescription:'The website opens in your browser. Only download music you are authorized to save.',
+    openSefon:'Open Sefon.pro ↗',addToLibraryEyebrow:'YOUR LIBRARY',
+    importDownloadedTitle:'Add downloaded music',
+    importDownloadedDescription:'Choose an audio file on your device. After importing, it will appear in My music.',
+    chooseAudioFiles:'Choose audio files',
+    echoLabel:'Echo',
     search:'Search music...',settingsEyebrow:'PERSONALIZATION',
     settingsTitle:'ARWAVE Settings',settingsSubtitle:'Make the app completely yours',
     settingsReset:'Reset all',
@@ -80,18 +118,29 @@ const i18n={
     fontTitle:'Interface font',fontSystem:'System',fontRounded:'Rounded',fontTechnical:'Technical',
     panelTransparency:'Panel transparency',
     discordPresence:'Discord Rich Presence',discordPresenceDesc:'Show track and playback time while Discord is open',
+    discordDucking:'Lower music during Discord audio',
+    discordDuckingDesc:'Windows only · lower music while Discord is playing audio',
+    discordDuckingDisabled:'Automatic ducking is off',
+    discordDuckingStarting:'Connecting to the Discord audio session…',
+    discordDuckingReady:'Waiting for Discord audio',
+    discordDuckingActive:'Discord audio detected · music lowered',
+    discordDuckingUnavailable:'Could not start the Discord audio monitor',
     developerTitle:'Contact the developer',developerDesc:'Discord: den02110',developerCopy:'Copy Discord username',
     playerSize:'Player size',playerSmall:'Compact',playerNormal:'Standard',playerLarge:'Large',
-    trackActions:'Track actions',renameTrack:'Rename track',addToPlaylist:'Add to playlist',removeFromPlaylist:'Remove from playlist',
+    trackActions:'Track actions',renameTrack:'Edit tags & cover',addToPlaylist:'Add to playlist',removeFromPlaylist:'Remove from playlist',
     addToFavorites:'Add to favorites',removeFromFavorites:'Remove from favorites',deleteFromLibrary:'Delete from library',
-    renameTrackHeading:'Rename track',trackTitleLabel:'Title',trackArtistLabel:'Artist',
+    renameTrackHeading:'Edit tags and cover',trackTitleLabel:'Title',trackArtistLabel:'Artist',
+    trackAlbumLabel:'Album',coverImageLabel:'Album cover',chooseCover:'Choose cover',
+    removeCover:'Remove cover',coverFileInvalid:'Choose a JPG, PNG, or WebP image',
+    coverFileTooLarge:'Cover image must be 8 MB or smaller',
+    tagsStayInLibrary:'Changes are saved in ARWAVE and do not modify the original audio file.',
     cancelAction:'Cancel',saveAction:'Save',deleteTrackHeading:'Delete track?',
     deleteTrackWarning:'The track will be removed from your library and all playlists. The original file on your computer will not be affected.',
     deleteAction:'Delete',trackRenamed:'Changes saved',trackRenameFailed:'Could not save changes',
     trackDeleted:'Track removed from library',trackDeleteFailed:'Could not delete track',
     trackRemovedFromPlaylist:'Track removed from playlist',trackPlaylistMissing:'Playlist was not found',
     expandPlayer:'Open player',collapsePlayer:'Collapse player',
-    mobileImportHeading:'Choose music on your phone',mobileImportHint:'MP3, WAV, FLAC, M4A, OGG, and AAC are supported'
+    mobileImportHeading:'Choose music on your phone',mobileImportHint:'Choose audio files from Files or your device file picker'
   }
 };
 
@@ -122,15 +171,48 @@ function loadPrefs(){
   }catch{}
   document.body.classList.toggle('light',localStorage.getItem('sonora-theme')==='light');
   if(removedCustomName)savePrefs();
-  audio.volume=state.volume; $('#volume').value=state.volume*100;
+  updateAudioOutputVolume(); $('#volume').value=state.volume*100;
 }
 function savePrefs(){localStorage.setItem('sonora-prefs',JSON.stringify({favorites:[...state.favorites],recent:state.recent,playlists:state.playlists,soundcloudPlaylists:state.soundcloudPlaylists,volume:state.volume,sound:state.sound,settings:state.settings}));}
+function updateAudioOutputVolume(){
+  const ducking=isWindowsDesktop&&state.settings.discordDucking&&state.discordAudio.active;
+  audio.volume=state.volume*(ducking?0.35:1);
+}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));}
 function formatTime(n){if(!Number.isFinite(n))return '--:--';return `${Math.floor(n/60)}:${String(Math.floor(n%60)).padStart(2,'0')}`;}
 function formatDuration(n){return n>0?formatTime(n):'--:--';}
 function parseName(name){name=name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim();const parts=name.split(/\s+-\s+/);return parts.length>1?{artist:parts.shift(),title:parts.join(' - ')}:{artist:'Локальный трек',title:name||'Без названия'};}
 function trackColor(id){let h=0;for(const c of id)h=c.charCodeAt(0)+((h<<5)-h);return colors[Math.abs(h)%colors.length];}
-function coverHtml(t){const [c1,c2]=trackColor(t.id);return `<div class="cover" style="background:linear-gradient(135deg,${c1},${c2})"><span>♪</span></div>`;}
+function trackCoverUrl(track){
+  if(!(track.cover instanceof Blob))return null;
+  const cached=trackCoverUrls.get(track);
+  if(cached?.blob===track.cover)return cached.url;
+  if(cached)URL.revokeObjectURL(cached.url);
+  const url=URL.createObjectURL(track.cover);
+  trackCoverUrls.set(track,{blob:track.cover,url});
+  return url;
+}
+function releaseTrackCoverUrl(track){
+  const cached=trackCoverUrls.get(track);
+  if(!cached)return;
+  URL.revokeObjectURL(cached.url);
+  trackCoverUrls.delete(track);
+}
+function coverHtml(track){
+  const [c1,c2]=trackColor(track.id);
+  const image=trackCoverUrl(track);
+  return `<div class="cover" style="background:linear-gradient(135deg,${c1},${c2})">${image?`<img src="${image}" alt="">`:'<span>♪</span>'}</div>`;
+}
+function updateCoverElement(element,track){
+  const [c1,c2]=trackColor(track.id);
+  const image=trackCoverUrl(track);
+  element.style.background=`linear-gradient(135deg,${c1},${c2})`;
+  let cover=element.querySelector('img');
+  if(image){
+    if(!cover){cover=document.createElement('img');cover.alt='';element.append(cover);}
+    cover.src=image;
+  }else if(cover)cover.remove();
+}
 
 async function init(){
   if(isMobileApp)document.body.classList.add('mobile-app');
@@ -188,6 +270,10 @@ function applyLanguage(){
     const key=el.dataset.i18n;
     if(dictionary[key])el.textContent=dictionary[key];
   });
+  $$('[data-i18n-aria-label]').forEach(el=>{
+    const key=el.dataset.i18nAriaLabel;
+    if(dictionary[key])el.setAttribute('aria-label',dictionary[key]);
+  });
   const search=$('#searchInput');
   if(search)search.placeholder=dictionary.search;
   if(isMobileApp){
@@ -198,6 +284,8 @@ function applyLanguage(){
     $('#playerExpand').title=dictionary[expanded?'collapsePlayer':'expandPlayer'];
   }
   renderDiscordStatus();
+  renderDiscordDuckingStatus();
+  window.dispatchEvent(new CustomEvent('arwave-language-changed',{detail:{language:lang}}));
 }
 
 function renderDiscordStatus(status=state.discordStatus){
@@ -212,6 +300,44 @@ function renderDiscordStatus(status=state.discordStatus){
   element.dataset.state=state.settings.discordPresence?status:'disabled';
 }
 
+function renderDiscordDuckingStatus(){
+  const element=$('#discordDuckingStatus');
+  if(!element)return;
+  const dictionary=i18n[state.settings.language==='en'?'en':'ru'];
+  const key=!state.settings.discordDucking?'discordDuckingDisabled':
+    state.discordAudio.status==='active'?'discordDuckingActive':
+    state.discordAudio.status==='ready'?'discordDuckingReady':
+    state.discordAudio.status==='error'?'discordDuckingUnavailable':'discordDuckingStarting';
+  element.textContent=state.discordAudio.error&&key==='discordDuckingUnavailable'
+    ?`${dictionary[key]}: ${state.discordAudio.error}`
+    :dictionary[key];
+  element.dataset.state=state.discordAudio.status;
+}
+
+function handleDiscordAudioStatus(payload){
+  if(!payload||!['disabled','starting','ready','active','error'].includes(payload.status))return;
+  state.discordAudio={
+    status:payload.status,
+    active:payload.status==='active'&&payload.active===true,
+    error:typeof payload.error==='string'?payload.error:''
+  };
+  updateAudioOutputVolume();
+  renderDiscordDuckingStatus();
+}
+
+function setDiscordAudioMonitorEnabled(enabled){
+  if(!isWindowsDesktop)return;
+  const request=window.arwaveWindow?.setDiscordAudioMonitorEnabled(enabled);
+  if(!request){
+    handleDiscordAudioStatus({status:'error',error:'Discord audio monitoring is unavailable'});
+    return;
+  }
+  request.then(handleDiscordAudioStatus).catch(error=>{
+    console.error('Failed to control Discord audio monitoring:',error);
+    handleDiscordAudioStatus({status:'error',error:error.message||'Unknown error'});
+  });
+}
+
 function applyBranding(){
   const name='ARWAVE';
   $$('.brand span:last-child').forEach(el=>el.textContent=name);
@@ -222,6 +348,7 @@ function applyBranding(){
 
 function applySettings(){
   const settings=state.settings;
+  settings.discordDucking=Boolean(settings.discordDucking);
   if(!['left','top','bottom'].includes(settings.navPosition))settings.navPosition=DEFAULT_SETTINGS.navPosition;
   if(!['classic','floating','segmented'].includes(settings.navStyle))settings.navStyle=DEFAULT_SETTINGS.navStyle;
   if(!['system','rounded','technical'].includes(settings.font))settings.font=DEFAULT_SETTINGS.font;
@@ -251,6 +378,9 @@ function applySettings(){
   if($('#settingsAlwaysTop'))$('#settingsAlwaysTop').checked=settings.alwaysTop;
   if($('#settingsHideSidebar'))$('#settingsHideSidebar').checked=settings.hideSidebar;
   if($('#settingsDiscordPresence'))$('#settingsDiscordPresence').checked=settings.discordPresence;
+  if($('#settingsDiscordDucking'))$('#settingsDiscordDucking').checked=settings.discordDucking;
+  if($('#discordDuckingSetting'))$('#discordDuckingSetting').style.display=isWindowsDesktop?'':'none';
+  if($('#discordDuckingStatus'))$('#discordDuckingStatus').style.display=isWindowsDesktop?'':'none';
   if($('#settingsPlayerSize'))$('#settingsPlayerSize').value=settings.playerSize;
   if($('#settingsNavPosition'))$('#settingsNavPosition').value=settings.navPosition;
   if($('#settingsNavStyle'))$('#settingsNavStyle').value=settings.navStyle;
@@ -259,6 +389,8 @@ function applySettings(){
   if($('#settingsTransparencyOutput'))$('#settingsTransparencyOutput').textContent=`${settings.panelTransparency}%`;
   $$('.settings-style-card').forEach(card=>card.classList.toggle('active',card.dataset.interfaceStyle===settings.style));
   window.arwaveWindow?.setAlwaysTop(settings.alwaysTop);
+  updateAudioOutputVolume();
+  renderDiscordDuckingStatus();
   syncDiscordPresence();
   requestAnimationFrame(()=>{moveNavIndicator(state.tab,false);resizeMediaViews();});
 }
@@ -267,6 +399,21 @@ function bindSettings(){
   const updateDiscordStatus=status=>renderDiscordStatus(status);
   window.arwaveWindow?.onDiscordStatus?.(updateDiscordStatus);
   window.arwaveWindow?.getDiscordStatus?.().then(updateDiscordStatus).catch(()=>updateDiscordStatus('unavailable'));
+  if(isWindowsDesktop&&window.arwaveWindow){
+    window.arwaveWindow.onDiscordAudioStatus(handleDiscordAudioStatus);
+    window.arwaveWindow.getDiscordAudioStatus()
+      .then(handleDiscordAudioStatus)
+      .then(()=>setDiscordAudioMonitorEnabled(state.settings.discordDucking))
+      .catch(error=>{
+        console.error('Failed to initialize Discord audio monitoring:',error);
+        handleDiscordAudioStatus({status:'error',error:error.message||'Unknown error'});
+      });
+  }
+  $('#settingsDiscordDucking').onchange=event=>{
+    state.settings.discordDucking=event.target.checked;
+    applySettings();savePrefs();
+    setDiscordAudioMonitorEnabled(state.settings.discordDucking);
+  };
   $$('.settings-style-card').forEach(card=>card.onclick=()=>{
     state.settings.style=card.dataset.interfaceStyle;
     applySettings();savePrefs();
@@ -292,7 +439,7 @@ function bindSettings(){
   $('#settingsReset').onclick=()=>{
     setSidebarOpen(false);
     state.settings={...DEFAULT_SETTINGS};
-    applySettings();savePrefs();toast(state.settings.language==='en'?'Settings reset':'Настройки сброшены');
+    applySettings();savePrefs();setDiscordAudioMonitorEnabled(state.settings.discordDucking);toast(state.settings.language==='en'?'Settings reset':'Настройки сброшены');
   };
 }
 
@@ -309,14 +456,14 @@ function bind(){
   window.addEventListener('resize',resizeMediaViews);
   const mediaObserver=new ResizeObserver(resizeMediaViews);
   mediaObserver.observe($('.content'));
-  $('#uploadSidebar').onclick=$('#uploadTop').onclick=$('#heroUpload').onclick=$('#libraryUpload').onclick=()=>$('#fileInput').click();
-  $('#fileInput').onchange=e=>addFiles(e.target.files);
+  $('#uploadSidebar').onclick=$('#uploadTop').onclick=$('#heroUpload').onclick=$('#libraryUpload').onclick=$('#importDownloadedMusic').onclick=()=>$('#fileInput').click();
+  $('#fileInput').onchange=e=>{const files=[...e.target.files];e.target.value='';addFiles(files);};
   $('#dropZone').onclick=()=>$('#fileInput').click();
   $('#dropZone').ondragover=e=>{e.preventDefault();$('#dropZone').classList.add('drag');};
   $('#dropZone').ondragleave=()=>$('#dropZone').classList.remove('drag');
   $('#dropZone').ondrop=e=>{e.preventDefault();$('#dropZone').classList.remove('drag');addFiles(e.dataTransfer.files);}
   $('#searchInput').oninput=renderSearch;
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideTrackContextMenu();if(isMobileApp)setMobilePlayerExpanded(false);}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#searchInput').focus()}if(e.code==='Space'&&e.target.tagName!=='INPUT'){e.preventDefault();togglePlay()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideTrackContextMenu();if(isMobileApp)setMobilePlayerExpanded(false);}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#searchInput').focus()}if(e.code==='Space'&&e.target.tagName!=='INPUT'&&!e.target.closest('#musicEditor')){e.preventDefault();togglePlay()}});
   bindMediaSessionActions();
   $('#playButton').onclick=togglePlay;$('#prevButton').onclick=prev;$('#nextButton').onclick=next;
   $('#shuffleButton').onclick=()=>{state.shuffle=!state.shuffle;$('#shuffleButton').classList.toggle('active',state.shuffle);toast(state.shuffle?'Перемешивание включено':'Перемешивание выключено');};
@@ -348,7 +495,7 @@ function bind(){
     }else if(audio.duration){audio.currentTime=audio.duration*e.target.value/100;state.position=audio.currentTime;}
   };
   $('#progress').onchange=()=>syncDiscordPresence(state.playing);
-  $('#volume').oninput=e=>{state.volume=e.target.value/100;audio.volume=state.volume;savePrefs();};
+  $('#volume').oninput=e=>{state.volume=e.target.value/100;updateAudioOutputVolume();savePrefs();};
   $('#muteButton').onclick=()=>{audio.muted=!audio.muted;$('#muteButton').classList.toggle('active',audio.muted);};
   $('#likeButton').onclick=()=>state.current&&toggleFavorite(state.current.id);
   $('#queueButton').onclick=()=>$('#queuePanel').classList.add('open');$('#closeQueue').onclick=()=>$('#queuePanel').classList.remove('open');
@@ -374,21 +521,64 @@ function bind(){
   document.addEventListener('scroll',hideTrackContextMenu,true);
   window.addEventListener('resize',hideTrackContextMenu);
   $('#renameTrackCancel').onclick=()=>{pendingRenameTrackId=null;$('#renameTrackDialog').close();};
-  $('#renameTrackDialog').addEventListener('close',()=>{pendingRenameTrackId=null;});
+  $('#renameTrackDialog').addEventListener('close',()=>{
+    pendingRenameTrackId=null;
+    pendingTrackCover=null;
+    removePendingTrackCover=false;
+    $('#trackCoverInput').value='';
+    if(pendingCoverPreviewUrl)URL.revokeObjectURL(pendingCoverPreviewUrl);
+    pendingCoverPreviewUrl=null;
+  });
+  $('#chooseTrackCover').onclick=()=>$('#trackCoverInput').click();
+  $('#trackCoverInput').onchange=event=>{
+    const file=event.target.files[0];
+    event.target.value='';
+    if(!file)return;
+    const language=i18n[state.settings.language==='en'?'en':'ru'];
+    const supportedTypes=['image/jpeg','image/png','image/webp'];
+    if(!supportedTypes.includes(file.type)){
+      toast(language.coverFileInvalid);
+      return;
+    }
+    if(file.size>8*1024*1024){
+      toast(language.coverFileTooLarge);
+      return;
+    }
+    pendingTrackCover=file;
+    removePendingTrackCover=false;
+    const track=state.tracks.find(item=>item.id===pendingRenameTrackId);
+    if(track)renderTrackCoverPreview(track,file);
+  };
+  $('#removeTrackCover').onclick=()=>{
+    const track=state.tracks.find(item=>item.id===pendingRenameTrackId);
+    if(!track)return;
+    pendingTrackCover=null;
+    removePendingTrackCover=true;
+    renderTrackCoverPreview(track,null);
+  };
   $('#renameTrackForm').onsubmit=async e=>{
     e.preventDefault();
     const track=state.tracks.find(item=>item.id===pendingRenameTrackId);
     if(!track){toast(i18n[state.settings.language==='en'?'en':'ru'].trackRenameFailed);return;}
     const title=$('#renameTrackTitle').value.trim();
     if(!title){$('#renameTrackTitle').focus();return;}
-    const updated={...track,title,artist:$('#renameTrackArtist').value.trim()};
+    const updated={
+      ...track,
+      title,
+      artist:$('#renameTrackArtist').value.trim(),
+      album:$('#renameTrackAlbum').value.trim(),
+      cover:removePendingTrackCover?null:pendingTrackCover||track.cover||null
+    };
     try{await db.put(updated);}catch(error){console.error('Failed to rename track:',error);toast(i18n[state.settings.language==='en'?'en':'ru'].trackRenameFailed);return;}
+    releaseTrackCoverUrl(track);
     Object.assign(track,updated);
     if(state.current?.id===track.id){
       $('#playerTitle').textContent=track.title;
       $('#playerArtist').textContent=track.artist;
       $('#progressTitle').textContent=track.title;
+      updateCoverElement($('#playerCover'),track);
       syncDiscordPresence(state.playing);
+      updateMediaSession();
     }
     renderAll();
     if(state.tab==='playlist')renderPlaylist();
@@ -625,6 +815,9 @@ let bassNode;
 let trebleNode;
 let spaceNode;
 let spaceGain;
+let echoDelay;
+let echoFeedback;
+let echoWetGain;
 
 function initSoundGraph(){
   if(audioContext)return;
@@ -636,12 +829,21 @@ function initSoundGraph(){
   trebleNode=audioContext.createBiquadFilter();
   spaceNode=audioContext.createDelay(1);
   spaceGain=audioContext.createGain();
+  echoDelay=audioContext.createDelay(1.5);
+  echoFeedback=audioContext.createGain();
+  echoWetGain=audioContext.createGain();
   bassNode.type='lowshelf';bassNode.frequency.value=110;
   trebleNode.type='highshelf';trebleNode.frequency.value=3500;
   spaceNode.delayTime.value=.018;
   spaceGain.gain.value=0;
+  echoDelay.delayTime.value=.32;
+  echoFeedback.gain.value=0;
+  echoWetGain.gain.value=0;
   mediaSource.connect(bassNode).connect(trebleNode).connect(audioContext.destination);
   mediaSource.connect(spaceNode).connect(spaceGain).connect(audioContext.destination);
+  mediaSource.connect(echoDelay);
+  echoDelay.connect(echoWetGain).connect(audioContext.destination);
+  echoDelay.connect(echoFeedback).connect(echoDelay);
 }
 
 function applySound(){
@@ -653,6 +855,9 @@ function applySound(){
   trebleNode.gain.value=state.sound.treble;
   spaceGain.gain.value=state.sound.space/100*.32;
   spaceNode.delayTime.value=.006+state.sound.space/100*.035;
+  const echoLevel=state.sound.echo/100;
+  echoWetGain.gain.value=.45*echoLevel;
+  echoFeedback.gain.value=.58*echoLevel;
   if(audioContext.state==='suspended')audioContext.resume();
 }
 
@@ -661,7 +866,8 @@ function bindSoundControls(){
     ['speedControl','speed','speedOutput',v=>`${(v/100).toFixed(2)}×`,100],
     ['bassControl','bass','bassOutput',v=>`${v>0?'+':''}${v} dB`,0],
     ['trebleControl','treble','trebleOutput',v=>`${v>0?'+':''}${v} dB`,0],
-    ['spaceControl','space','spaceOutput',v=>`${v}%`,0]
+    ['spaceControl','space','spaceOutput',v=>`${v}%`,0],
+    ['echoControl','echo','echoOutput',v=>`${v}%`,0]
   ];
   controls.forEach(([id,key,out,format,scale])=>{
     const input=$(`#${id}`);
@@ -678,16 +884,16 @@ function bindSoundControls(){
   });
   $$('.sound-preset').forEach(button=>button.onclick=()=>{
     const presets={
-      natural:{speed:1,bass:0,treble:0,space:0},
-      bass:{speed:1,bass:8,treble:-2,space:18},
-      vocal:{speed:1,bass:-3,treble:5,space:8}
+      natural:{speed:1,bass:0,treble:0,space:0,echo:0},
+      bass:{speed:1,bass:8,treble:-2,space:18,echo:0},
+      vocal:{speed:1,bass:-3,treble:5,space:8,echo:0}
     };
     state.sound={...presets[button.dataset.preset]};
     $$('.sound-preset').forEach(b=>b.classList.toggle('active',b===button));
     bindSoundControls();applySound();savePrefs();
   });
   $('#resetSound').onclick=()=>{
-    state.sound={speed:1,bass:0,treble:0,space:0};
+    state.sound={speed:1,bass:0,treble:0,space:0,echo:0};
     bindSoundControls();applySound();savePrefs();toast('Настройки звука сброшены');
   };
   applySound();
@@ -792,7 +998,7 @@ function moveNavIndicator(tab,animate=true){
 }
 function renderAll(){renderRecent();renderLibrary();renderFavorites();renderRecentList();renderPlaylists();renderSoundCloud();if(state.tab==='playlist')renderPlaylist();$('#libraryCount').textContent=state.tracks.length;$('#librarySubtitle').textContent=state.tracks.length?`${state.tracks.length} треков в вашей библиотеке`:'Добавьте треки, чтобы начать слушать';}
 function renderRecent(){const el=$('#recentGrid');el.innerHTML=state.tracks.slice(0,4).map(trackCard).join('');bindCards(el);}
-function trackCard(t){const [c1,c2]=trackColor(t.id);return `<article class="track-card ${state.current?.id===t.id?'playing':''}" data-id="${t.id}" style="--c1:${c1};--c2:${c2}"><div class="track-card-cover"><span>♪</span><button class="play-mini" title="Играть"><svg><use href="#i-play"/></svg></button></div><div class="track-card-body"><strong>${esc(t.title)}</strong><small>${esc(t.artist)}</small></div></article>`;}
+function trackCard(t){const [c1,c2]=trackColor(t.id);const image=trackCoverUrl(t);return `<article class="track-card ${state.current?.id===t.id?'playing':''}" data-id="${t.id}" style="--c1:${c1};--c2:${c2}"><div class="track-card-cover">${image?`<img src="${image}" alt="">`:'<span>♪</span>'}<button class="play-mini" title="Играть"><svg><use href="#i-play"/></svg></button></div><div class="track-card-body"><strong>${esc(t.title)}</strong><small>${esc(t.artist)}</small></div></article>`;}
 function bindCards(el){$$('.track-card',el).forEach(c=>{c.onclick=()=>playTrack(c.dataset.id);c.oncontextmenu=e=>{e.preventDefault();showTrackContextMenu(c.dataset.id,null,e.clientX,e.clientY);};});}
 function showTrackContextMenu(trackId,playlistContext,x,y){
   const menu=$('#trackContextMenu');
@@ -813,12 +1019,40 @@ function hideTrackContextMenu(){
   activeTrackMenuContext=null;
 }
 
+function renderTrackCoverPreview(track,cover=track.cover){
+  const [c1,c2]=trackColor(track.id);
+  const preview=$('#trackCoverPreview');
+  preview.style.background=`linear-gradient(135deg,${c1},${c2})`;
+  preview.replaceChildren();
+  if(pendingCoverPreviewUrl)URL.revokeObjectURL(pendingCoverPreviewUrl);
+  pendingCoverPreviewUrl=null;
+  if(cover instanceof Blob){
+    const image=document.createElement('img');
+    image.alt='';
+    if(cover===track.cover)image.src=trackCoverUrl(track);
+    else{
+      pendingCoverPreviewUrl=URL.createObjectURL(cover);
+      image.src=pendingCoverPreviewUrl;
+    }
+    preview.append(image);
+  }else{
+    const fallback=document.createElement('span');
+    fallback.textContent='♪';
+    preview.append(fallback);
+  }
+  $('#removeTrackCover').hidden=!(cover instanceof Blob);
+}
+
 function openRenameTrackDialog(id){
   const track=state.tracks.find(item=>item.id===id);
   if(!track)return toast(i18n[state.settings.language==='en'?'en':'ru'].trackRenameFailed);
   pendingRenameTrackId=id;
+  pendingTrackCover=null;
+  removePendingTrackCover=false;
   $('#renameTrackTitle').value=track.title;
   $('#renameTrackArtist').value=track.artist;
+  $('#renameTrackAlbum').value=track.album||'';
+  renderTrackCoverPreview(track);
   $('#renameTrackDialog').showModal();
   $('#renameTrackTitle').focus();
   $('#renameTrackTitle').select();
@@ -857,6 +1091,7 @@ async function deleteTrackFromLibrary(id){
   if(!track){toast(language.trackDeleteFailed);return false;}
   try{await db.delete(id);}catch(error){console.error('Failed to delete track:',error);toast(language.trackDeleteFailed);return false;}
   state.tracks=state.tracks.filter(item=>item.id!==id);
+  releaseTrackCoverUrl(track);
   state.favorites.delete(id);
   state.recent=state.recent.filter(recentId=>recentId!==id);
   state.playlists.forEach(playlist=>{playlist.tracks=playlist.tracks.filter(trackId=>trackId!==id);});
@@ -881,6 +1116,7 @@ async function deleteTrackFromLibrary(id){
     $('#progress').value=0;
     $('#progress').style.setProperty('--range-progress','0%');
     $('#playerCover').style.background='';
+    $('#playerCover img')?.remove();
     $('#likeButton').classList.remove('active');
     syncDiscordPresence(false);
     updateMediaSession();
@@ -932,7 +1168,7 @@ function playTrack(id){
     if(state.current?.id!==id||!audio.src){if(audio.src)URL.revokeObjectURL(audio.src);audio.src=URL.createObjectURL(t.file);audio.load();}
   }
   state.current=t;if(!state.queue.length)state.queue=[...state.tracks];state.recent=[id,...state.recent.filter(x=>x!==id)].slice(0,30);savePrefs();
-  $('#playerTitle').textContent=t.title;$('#progressTitle').textContent=t.title;$('#playerArtist').textContent=t.artist;$('#playerCover').style.background=`linear-gradient(135deg,${trackColor(t.id).join(',')})`;$('#likeButton').classList.toggle('active',state.favorites.has(t.id));renderAll();renderQueue();applySound();updateMediaSession();
+  $('#playerTitle').textContent=t.title;$('#progressTitle').textContent=t.title;$('#playerArtist').textContent=t.artist;updateCoverElement($('#playerCover'),t);$('#likeButton').classList.toggle('active',state.favorites.has(t.id));renderAll();renderQueue();applySound();updateMediaSession();
   if(t.source!=='soundcloud')audio.play().catch(()=>toast('Нажмите ещё раз для запуска'));
 }
 function togglePlay(){
@@ -978,8 +1214,10 @@ function updateMediaSession(){
     mediaSession.metadata=new window.MediaMetadata({
       title:state.current.title,
       artist:state.current.artist,
-      album:'ARWAVE',
-      artwork:[{src:new URL('assets/icon.png',document.baseURI).href,sizes:'512x512',type:'image/png'}]
+      album:state.current.album||'ARWAVE',
+      artwork:state.current.cover instanceof Blob
+        ?[{src:trackCoverUrl(state.current),sizes:'512x512',type:state.current.cover.type}]
+        :[{src:new URL('assets/icon.png',document.baseURI).href,sizes:'512x512',type:'image/png'}]
     });
   }
   mediaSession.playbackState=state.playing?'playing':'paused';

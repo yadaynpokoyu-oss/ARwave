@@ -47,6 +47,12 @@
         <button class="nav-item" data-tab="recent">
           <svg><use href="#i-clock"/></svg><span data-i18n="navRecent">Недавние</span>
         </button>
+        <button class="nav-item" data-tab="musicEditor">
+          <svg><use href="#i-waveform"/></svg><span data-i18n="navMusicEditor">Редактор музыки</span>
+        </button>
+        <button class="nav-item" data-tab="downloads">
+          <svg><use href="#i-download"/></svg><span data-i18n="navDownloads">Скачать музыку</span>
+        </button>
         <button class="nav-item" data-tab="youtube">
           <svg><use href="#i-youtube"/></svg><span data-i18n="navYoutube">YouTube</span>
         </button>
@@ -72,6 +78,8 @@
       <button class="nav-item" data-tab="library"><svg><use href="#i-library"/></svg><span data-i18n="navLibrary">Моя музыка</span></button>
       <button class="nav-item" data-tab="favorites"><svg><use href="#i-heart"/></svg><span data-i18n="navFavorites">Избранное</span></button>
       <button class="nav-item" data-tab="recent"><svg><use href="#i-clock"/></svg><span data-i18n="navRecent">Недавние</span></button>
+      <button class="nav-item" data-tab="musicEditor"><svg><use href="#i-waveform"/></svg><span data-i18n="navMusicEditorMobile">Редактор</span></button>
+      <button class="nav-item" data-tab="downloads"><svg><use href="#i-download"/></svg><span data-i18n="navDownloadsMobile">Скачать</span></button>
       <button class="nav-item" data-tab="settings"><svg><use href="#i-settings"/></svg><span data-i18n="navSettings">Настройки</span></button>
     </nav>
 
@@ -155,6 +163,149 @@
         <section id="recent" class="tab-panel">
           <div class="page-heading"><div><span class="eyebrow">СЛУШАЛИ НЕДАВНО</span><h1>Недавние</h1><p>История прослушивания на этом устройстве</p></div></div>
           <div id="recentList" class="track-list"></div>
+        </section>
+
+        <section id="musicEditor" class="tab-panel music-editor-tab">
+          <div class="page-heading editor-page-heading">
+            <div>
+              <span class="eyebrow" data-editor-i18n="eyebrow">СТУДИЯ ЗВУКА</span>
+              <h1 data-editor-i18n="title">Редактор музыки</h1>
+              <p data-editor-i18n="subtitle">Соберите свой микс из аудиофайлов и скачайте готовый трек.</p>
+            </div>
+            <button id="editorImport" class="primary-button">
+              <svg><use href="#i-plus"/></svg><span data-editor-i18n="addAudio">Добавить аудио</span>
+            </button>
+          </div>
+
+          <div id="editorDropZone" class="editor-drop-zone" role="group" aria-label="Добавить аудиофайлы">
+            <span class="editor-drop-icon"><svg><use href="#i-upload"/></svg></span>
+            <div>
+              <strong data-editor-i18n="dropTitle">Перетащите аудиофайлы в редактор</strong>
+              <small data-editor-i18n="dropHint">MP3, WAV, FLAC, M4A, OGG и другие поддерживаемые форматы</small>
+            </div>
+            <button id="editorChooseFiles" class="secondary-button" type="button" data-editor-i18n="chooseFiles">Выбрать файлы</button>
+          </div>
+          <input id="editorFileInput" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac,.opus" multiple hidden>
+
+          <section class="editor-studio">
+            <header class="editor-toolbar">
+              <div class="editor-project-info">
+                <span class="editor-live-dot"></span>
+                <strong data-editor-i18n="project">Мультитрековый проект</strong>
+                <small id="editorProjectMeta" data-editor-i18n="emptyProject">Добавьте аудио, чтобы начать</small>
+              </div>
+              <div class="editor-toolbar-actions">
+                <label class="editor-zoom-control">
+                  <span data-editor-i18n="zoom">Масштаб</span>
+                  <input id="editorZoom" type="range" min="16" max="72" value="32" aria-label="Масштаб таймлайна">
+                </label>
+                <button id="editorUndo" class="editor-icon-button" type="button" disabled aria-label="Отменить последнее действие" title="Отменить">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h9a7 7 0 0 1 0 14h-1"/></svg>
+                </button>
+              </div>
+            </header>
+
+            <div class="editor-transport">
+              <div class="editor-transport-actions">
+                <button id="editorPlay" class="editor-round-button" type="button" aria-label="Воспроизвести микс" disabled>
+                  <svg><use href="#i-play"/></svg>
+                </button>
+                <button id="editorStop" class="editor-icon-button" type="button" aria-label="Остановить" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                </button>
+                <span id="editorPlayheadTime" class="editor-timecode">00:00</span>
+              </div>
+              <div class="editor-edit-actions">
+                <button id="editorSplit" class="secondary-button" type="button" disabled><span class="editor-split-icon">⌁</span><span data-editor-i18n="splitAtCursor">Разделить у курсора</span></button>
+                <button id="editorDelete" class="editor-icon-button editor-delete-button" type="button" aria-label="Удалить выбранный клип" title="Удалить" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div id="editorEmptyState" class="editor-empty-state">
+              <div class="editor-empty-art"><span>♪</span><i></i><i></i><i></i></div>
+              <strong data-editor-i18n="emptyTitle">Ваш микс начинается здесь</strong>
+              <p data-editor-i18n="emptyDescription">Добавьте несколько аудиофайлов, чтобы разместить их на дорожках и создать собственную композицию.</p>
+            </div>
+
+            <div id="editorWorkspace" class="editor-workspace" hidden>
+              <div id="editorTrackLabels" class="editor-track-labels"></div>
+              <div id="editorTimelineViewport" class="editor-timeline-viewport">
+                <div id="editorTimelineContent" class="editor-timeline-content">
+                  <div id="editorRuler" class="editor-ruler"></div>
+                  <div id="editorLanes" class="editor-lanes"></div>
+                  <div id="editorPlayhead" class="editor-playhead"><i></i></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="editorInspector" class="editor-inspector" hidden>
+              <div class="editor-inspector-title">
+                <span class="editor-inspector-icon"><svg><use href="#i-waveform"/></svg></span>
+                <div><small data-editor-i18n="selectedClip">ВЫБРАННЫЙ КЛИП</small><strong id="editorSelectedName"></strong></div>
+              </div>
+              <label class="editor-range-setting">
+                <span><span data-editor-i18n="clipVolume">Громкость клипа</span><output id="editorGainValue">100%</output></span>
+                <input id="editorGain" type="range" min="0" max="200" value="100">
+              </label>
+              <label class="editor-range-setting">
+                <span><span data-editor-i18n="fadeIn">Плавное появление</span><output id="editorFadeInValue">0.0 s</output></span>
+                <input id="editorFadeIn" type="range" min="0" max="10" value="0" step=".1">
+              </label>
+              <label class="editor-range-setting">
+                <span><span data-editor-i18n="fadeOut">Плавное затухание</span><output id="editorFadeOutValue">0.0 s</output></span>
+                <input id="editorFadeOut" type="range" min="0" max="10" value="0" step=".1">
+              </label>
+              <button id="editorRemoveClip" class="editor-remove-button" type="button" data-editor-i18n="removeClip">Удалить клип</button>
+            </div>
+
+            <footer class="editor-export-bar">
+              <div class="editor-export-copy">
+                <span class="editor-mp3-badge">MP3</span>
+                <div><strong data-editor-i18n="exportTitle">Готовы сохранить свой микс?</strong><small data-editor-i18n="exportHint">Экспорт создаст MP3-файл для скачивания и не изменит оригиналы.</small></div>
+              </div>
+              <div class="editor-export-actions">
+                <label class="editor-quality">
+                  <span data-editor-i18n="quality">Качество</span>
+                  <select id="editorBitrate" aria-label="Качество MP3">
+                    <option value="128">128 kbps</option>
+                    <option value="192" selected>192 kbps</option>
+                    <option value="256">256 kbps</option>
+                    <option value="320">320 kbps</option>
+                  </select>
+                </label>
+                <button id="editorExport" class="primary-button" type="button" disabled>
+                  <svg><use href="#i-download"/></svg><span data-editor-i18n="exportMp3">Скачать MP3</span>
+                </button>
+              </div>
+            </footer>
+            <div id="editorStatus" class="editor-status" role="status" aria-live="polite"></div>
+            <div id="editorProgress" class="editor-progress" hidden><span></span></div>
+          </section>
+
+          <p class="editor-footnote" data-editor-i18n="editorFootnote">Редактор работает с копиями аудио в памяти приложения. Ваши исходные файлы и библиотека остаются без изменений.</p>
+        </section>
+
+        <section id="downloads" class="tab-panel">
+          <div class="page-heading"><div><span class="eyebrow" data-i18n="downloadsEyebrow">МУЗЫКАЛЬНЫЕ ИСТОЧНИКИ</span><h1 data-i18n="downloadsTitle">Скачать музыку</h1><p data-i18n="downloadsSubtitle">Откройте сайт, скачайте разрешённый аудиофайл и добавьте его в библиотеку.</p></div></div>
+          <div class="download-source-card">
+            <div class="download-source-icon"><svg><use href="#i-download"/></svg></div>
+            <div class="download-source-copy">
+              <span class="eyebrow">SEFON.PRO</span>
+              <h2 data-i18n="sefonTitle">Музыка на Sefon</h2>
+              <p data-i18n="sefonDescription">Сайт откроется в браузере. Скачивайте только музыку, которую разрешено сохранять.</p>
+            </div>
+            <a class="primary-button" href="https://sefon.pro/" target="_blank" rel="noopener noreferrer" data-i18n="openSefon">Открыть Sefon.pro ↗</a>
+          </div>
+          <div class="download-import-card">
+            <div>
+              <span class="eyebrow" data-i18n="addToLibraryEyebrow">ВАША БИБЛИОТЕКА</span>
+              <h2 data-i18n="importDownloadedTitle">Добавить скачанную музыку</h2>
+              <p data-i18n="importDownloadedDescription">Выберите аудиофайл на устройстве. После импорта он появится во вкладке «Моя музыка».</p>
+            </div>
+            <button id="importDownloadedMusic" class="primary-button"><svg><use href="#i-plus"/></svg><span data-i18n="chooseAudioFiles">Выбрать аудиофайлы</span></button>
+          </div>
         </section>
 
         <section id="youtube" class="tab-panel media-tab">
@@ -251,6 +402,8 @@
                 <label id="hideSidebarSetting" class="settings-toggle"><span><b data-i18n="hideSidebar">Скрыть боковую панель</b><small data-i18n="hideSidebarDesc">Максимум места для контента</small></span><input id="settingsHideSidebar" type="checkbox"><i></i></label>
                 <label id="discordPresenceSetting" class="settings-toggle"><span><b data-i18n="discordPresence">Активность в Discord</b><small data-i18n="discordPresenceDesc">Показывать текущий трек, исполнителя и время</small></span><input id="settingsDiscordPresence" type="checkbox"><i></i></label>
                 <div id="discordPresenceStatus" class="discord-presence-status" aria-live="polite"></div>
+                <label id="discordDuckingSetting" class="settings-toggle"><span><b data-i18n="discordDucking">Приглушать музыку при звуке Discord</b><small data-i18n="discordDuckingDesc">Только Windows · тише, пока Discord воспроизводит звук</small></span><input id="settingsDiscordDucking" type="checkbox"><i></i></label>
+                <div id="discordDuckingStatus" class="discord-presence-status" aria-live="polite"></div>
                 <div id="playerSizeSetting" class="settings-select-row"><span data-i18n="playerSize">Размер плеера</span><select id="settingsPlayerSize" class="settings-select"><option value="small" data-i18n="playerSmall">Компактный</option><option value="normal" data-i18n="playerNormal">Стандартный</option><option value="large" data-i18n="playerLarge">Большой</option></select></div>
               </section>
 
@@ -338,6 +491,11 @@
       <input id="spaceControl" type="range" min="0" max="100" value="0" step="5" aria-label="Пространство">
       <div class="sound-scale"><span>Сухо</span><span>Студия</span><span>Космос</span></div>
     </div>
+    <div class="sound-control">
+      <div class="sound-control-title"><span><b>↺</b> <span data-i18n="echoLabel">Эхо</span></span><output id="echoOutput">0%</output></div>
+      <input id="echoControl" type="range" min="0" max="100" value="0" step="1" aria-label="Эхо" data-i18n-aria-label="echoLabel">
+      <div class="sound-scale"><span>0%</span><span>50%</span><span>100%</span></div>
+    </div>
     <button id="resetSound" class="sound-reset">Сбросить настройки</button>
   </aside>
 
@@ -356,9 +514,19 @@
 
   <dialog id="renameTrackDialog">
     <form id="renameTrackForm" class="track-dialog-form">
-      <h3 data-i18n="renameTrackHeading">Переименовать трек</h3>
+      <h3 data-i18n="renameTrackHeading">Теги и обложка</h3>
       <label class="track-dialog-field"><span data-i18n="trackTitleLabel">Название</span><input id="renameTrackTitle" maxlength="160" required></label>
       <label class="track-dialog-field"><span data-i18n="trackArtistLabel">Исполнитель</span><input id="renameTrackArtist" maxlength="160"></label>
+      <label class="track-dialog-field"><span data-i18n="trackAlbumLabel">Альбом</span><input id="renameTrackAlbum" maxlength="160"></label>
+      <div class="track-cover-editor">
+        <div id="trackCoverPreview" class="cover track-cover-preview"><span>♪</span></div>
+        <div class="track-cover-actions">
+          <span data-i18n="coverImageLabel">Обложка альбома</span>
+          <button id="chooseTrackCover" type="button" class="secondary-button" data-i18n="chooseCover">Выбрать обложку</button>
+          <button id="removeTrackCover" type="button" class="secondary-button" data-i18n="removeCover" hidden>Убрать обложку</button>
+        </div>
+      </div>
+      <small class="track-tags-note" data-i18n="tagsStayInLibrary">Изменения сохраняются в ARWAVE и не меняют исходный аудиофайл.</small>
       <div class="dialog-actions">
         <button id="renameTrackCancel" type="button" class="secondary-button" data-i18n="cancelAction">Отмена</button>
         <button type="submit" class="primary-button" data-i18n="saveAction">Сохранить</button>
@@ -387,6 +555,7 @@
   </dialog>
 
   <input id="fileInput" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac" multiple hidden>
+  <input id="trackCoverInput" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
   <div id="toast" class="toast"></div>
   <audio id="audio"></audio>
   <script src="https://w.soundcloud.com/player/api.js"></script>
@@ -396,6 +565,7 @@
     <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 4v16M9 4v16M14 7l5-2v13l-5 2z"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-waveform" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m7-16v20m7-12v4M10 7v10m7-7v4"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m0 0L7 8m5-5 5 5M4 15v5h16v-5"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
@@ -416,5 +586,6 @@
     <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
   </svg>
   <script src="app.js"></script>
+  <script src="music-editor.js"></script>
 </body>
 </html>

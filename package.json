@@ -1,13 +1,15 @@
 {
   "name": "arwave",
-  "version": "1.0.0-alpha",
+  "version": "1.1.0-alpha",
   "description": "ARWAVE — музыкальный плеер для Windows | A music player for Windows",
   "license": "SEE LICENSE IN LICENSE",
   "main": "main.js",
   "author": "ARWAVE",
   "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder --win nsis",
+    "install": "node scripts/install.js",
+    "build:native": "node scripts/build-native.js",
+    "start": "npm run build:native && electron .",
+    "dist": "npm run build:native && electron-builder --win nsis",
     "mobile:prepare": "node scripts/prepare-mobile.js",
     "mobile:sync:android": "npm run mobile:prepare && cap sync android",
     "mobile:sync:ios": "npm run mobile:prepare && cap sync ios",
@@ -15,6 +17,7 @@
     "ios:open": "cap open ios"
   },
   "build": {
+    "npmRebuild": false,
     "appId": "com.sonora.music",
     "productName": "ARWAVE",
     "directories": {
@@ -24,8 +27,12 @@
       "index.html",
       "styles.css",
       "app.js",
+      "music-editor.js",
+      "music-editor-encoder.js",
+      "node_modules/@breezystack/lamejs/**/*",
       "main.js",
       "preload.js",
+      "build/Release/discord_audio.node",
       "splash.html",
       "splash.css",
       "mini-player.html",
@@ -33,9 +40,12 @@
       "LICENSE",
       "assets/**/*"
     ],
+    "asarUnpack": [
+      "build/Release/discord_audio.node"
+    ],
     "win": {
       "target": "nsis",
-      "icon": "assets/icon.png"
+      "icon": "assets/icon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -52,9 +62,14 @@
     "@capacitor/ios": "^9.2.0",
     "electron": "^39.2.7",
     "electron-builder": "^26.0.12",
+    "node-gyp": "^12.4.0",
     "sharp": "^0.34.5"
   },
   "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
     "@xhayper/discord-rpc": "^1.5.1"
+  },
+  "allowScripts": {
+    "electron": true
   }
 }

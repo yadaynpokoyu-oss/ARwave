@@ -4,39 +4,40 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090b08">
-  <meta name="description" content="ARWAVE — музыка без границ. Скачай музыкальный плеер для Windows или Android.">
+  <meta name="description" content="ARWAVE — музыка без границ. Скачай музыкальный плеер для Windows или Android; версия для iPhone готовится.">
   <title>ARWAVE — музыка без границ</title>
   <link rel="icon" href="assets/icon.png" type="image/png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#top" aria-label="ARWAVE — на главную">
+    <a class="brand" href="#top" aria-label="ARWAVE — на главную" data-i18n-aria-label="brandLabel">
       <img src="assets/logo.jpeg" alt="">
       <span>ARWAVE</span>
     </a>
-    <nav aria-label="Основная навигация">
-      <a href="#features">Возможности</a>
-      <a href="#downloads">Скачать</a>
+    <nav aria-label="Основная навигация" data-i18n-aria-label="navLabel">
+      <a href="#features" data-i18n="navFeatures">Возможности</a>
+      <a href="#downloads" data-i18n="navDownloads">Скачать</a>
       <a class="github-link" href="https://github.com/yadaynpokoyu-oss/ARwave" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      <button id="languageToggle" class="language-toggle" type="button" aria-label="Switch language to English">EN</button>
     </nav>
-    <a class="header-cta" href="#downloads">Скачать <span aria-hidden="true">↓</span></a>
+    <a class="header-cta" href="#downloads"><span data-i18n="downloadCta">Скачать</span> <span aria-hidden="true">↓</span></a>
   </header>
 
   <main id="top">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="live-dot"></span> ТВОЯ МУЗЫКА. ТВОИ ПРАВИЛА.</p>
-        <h1>Почувствуй<br>свой <span>ритм.</span></h1>
-        <p class="hero-description">Вся любимая музыка — в одном месте. Создавай настроение, собирай свою коллекцию и слушай так, как нравится тебе.</p>
+        <p class="eyebrow"><span class="live-dot"></span> <span data-i18n="heroEyebrow">ТВОЯ МУЗЫКА. ТВОИ ПРАВИЛА.</span></p>
+        <h1><span data-i18n="heroTitle">Почувствуй<br>свой <span>ритм.</span></span></h1>
+        <p class="hero-description" data-i18n="heroDescription">Вся любимая музыка — в одном месте. Создавай настроение, собирай свою коллекцию и слушай так, как нравится тебе.</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="#downloads">Выбрать версию <span aria-hidden="true">↓</span></a>
-          <a class="button button-quiet" href="https://github.com/yadaynpokoyu-oss/ARwave" target="_blank" rel="noreferrer">Посмотреть проект <span aria-hidden="true">↗</span></a>
+          <a class="button button-primary" href="#downloads"><span data-i18n="chooseVersion">Выбрать версию</span> <span aria-hidden="true">↓</span></a>
+          <a class="button button-quiet" href="https://github.com/yadaynpokoyu-oss/ARwave" target="_blank" rel="noreferrer"><span data-i18n="viewProject">Посмотреть проект</span> <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="hero-note"><span class="tiny-mark">✦</span> Бесплатно · Локальная музыка · Без подписки</div>
+        <div class="hero-note"><span class="tiny-mark">✦</span> <span data-i18n="heroNote">Бесплатно · Локальная музыка · Без подписки</span></div>
       </div>
 
-      <div class="hero-art" aria-label="Иллюстрация музыкального плеера">
+      <div class="hero-art" aria-label="Иллюстрация музыкального плеера" data-i18n-aria-label="heroArtLabel">
         <div class="orbit orbit-one"></div>
         <div class="orbit orbit-two"></div>
         <div class="record">
@@ -44,43 +45,43 @@
           <div class="record-label"><img src="assets/logo.jpeg" alt=""></div>
         </div>
         <div class="player-card">
-          <div class="card-top"><span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>СЕЙЧАС ИГРАЕТ</span><span class="card-dots">•••</span></div>
+          <div class="card-top"><span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-i18n="nowPlaying">СЕЙЧАС ИГРАЕТ</span><span class="card-dots">•••</span></div>
           <div class="card-track">
             <div class="track-art"><span>♫</span></div>
-            <div><strong>Твой любимый трек</strong><small>Твоя музыкальная библиотека</small></div>
+            <div><strong data-i18n="sampleTrack">Твой любимый трек</strong><small data-i18n="sampleLibrary">Твоя музыкальная библиотека</small></div>
             <span class="heart" aria-hidden="true">♥</span>
           </div>
           <div class="waveform" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
           <div class="card-controls"><span aria-hidden="true">↶</span><span aria-hidden="true">◀</span><b aria-hidden="true">Ⅱ</b><span aria-hidden="true">▶</span><span aria-hidden="true">↻</span></div>
         </div>
-        <div class="floating-tag"><span>↗</span> ТВОЯ КОЛЛЕКЦИЯ</div>
+        <div class="floating-tag"><span>↗</span> <span data-i18n="collectionTag">ТВОЯ КОЛЛЕКЦИЯ</span></div>
       </div>
-      <a class="scroll-hint" href="#features"><span></span> ЛИСТАЙ ВНИЗ</a>
+      <a class="scroll-hint" href="#features"><span></span> <span data-i18n="scrollHint">ЛИСТАЙ ВНИЗ</span></a>
     </section>
 
     <section class="features section-wrap" id="features">
       <div class="section-heading">
-        <p class="eyebrow">СОЗДАН ДЛЯ ТВОЕЙ МУЗЫКИ</p>
-        <h2>Всё нужное.<br><span>Ничего лишнего.</span></h2>
-        <p>Плеер, который не мешает музыке звучать.</p>
+        <p class="eyebrow" data-i18n="featuresEyebrow">СОЗДАН ДЛЯ ТВОЕЙ МУЗЫКИ</p>
+        <h2 data-i18n="featuresTitle">Всё нужное.<br><span>Ничего лишнего.</span></h2>
+        <p data-i18n="featuresDescription">Плеер, который не мешает музыке звучать.</p>
       </div>
       <div class="feature-grid">
         <article class="feature-card">
           <div class="feature-icon">♫</div>
-          <h3>Твоя коллекция</h3>
-          <p>Добавляй свои аудиофайлы и слушай их в одном удобном месте.</p>
+          <h3 data-i18n="featureCollectionTitle">Твоя коллекция</h3>
+          <p data-i18n="featureCollectionDescription">Добавляй свои аудиофайлы и слушай их в одном удобном месте.</p>
           <span class="feature-index">01</span>
         </article>
         <article class="feature-card">
           <div class="feature-icon">↻</div>
-          <h3>Твой порядок</h3>
-          <p>Плейлисты, избранное, перемотка, shuffle и повтор — всё под рукой.</p>
+          <h3 data-i18n="featureControlTitle">Твой порядок</h3>
+          <p data-i18n="featureControlDescription">Плейлисты, избранное, перемотка, shuffle и повтор — всё под рукой.</p>
           <span class="feature-index">02</span>
         </article>
         <article class="feature-card">
           <div class="feature-icon">◈</div>
-          <h3>Твой стиль</h3>
-          <p>Настраивай оформление и звук под себя — от лаймовой темы до эквалайзера.</p>
+          <h3 data-i18n="featureStyleTitle">Твой стиль</h3>
+          <p data-i18n="featureStyleDescription">Настраивай оформление и звук под себя — от лаймовой темы до эквалайзера.</p>
           <span class="feature-index">03</span>
         </article>
       </div>
@@ -88,38 +89,44 @@
 
     <section class="downloads section-wrap" id="downloads">
       <div class="download-heading">
-        <p class="eyebrow">НАЧНИ СЛУШАТЬ</p>
-        <h2>Выбери своё<br><span>устройство.</span></h2>
-        <p>Скачивание откроет страницу релизов ARWAVE на GitHub.</p>
+        <p class="eyebrow" data-i18n="downloadsEyebrow">НАЧНИ СЛУШАТЬ</p>
+        <h2 data-i18n="downloadsTitle">Выбери своё<br><span>устройство.</span></h2>
+        <p data-i18n="downloadsDescription">Скачивание откроет страницу релизов ARWAVE на GitHub.</p>
       </div>
       <div class="download-grid">
         <article class="download-card">
           <div class="platform-icon platform-windows" aria-hidden="true">▦</div>
-          <div class="platform-copy"><span>ДЛЯ КОМПЬЮТЕРА</span><h3>Windows</h3><p>Установщик · Windows 10 и новее</p></div>
-          <a class="button button-primary" href="https://github.com/yadaynpokoyu-oss/ARwave/releases/download/v1.0.0-alpha/ARWAVE.Setup.1.0.0-alpha.exe" target="_blank" rel="noreferrer">Скачать для ПК <span aria-hidden="true">↗</span></a>
+          <div class="platform-copy"><span data-i18n="windowsLabel">ДЛЯ КОМПЬЮТЕРА</span><h3>Windows</h3><p data-i18n="windowsDescription">Установщик · Windows 10 и новее</p></div>
+          <a class="button button-primary" href="https://github.com/yadaynpokoyu-oss/ARwave/releases/download/v1.1.0-alpha/ARWAVE.Setup.1.1.0-alpha.exe" target="_blank" rel="noreferrer"><span data-i18n="windowsDownload">Скачать для ПК</span> <span aria-hidden="true">↗</span></a>
         </article>
         <article class="download-card">
           <div class="platform-icon platform-android" aria-hidden="true">◉</div>
-          <div class="platform-copy"><span>ДЛЯ ТЕЛЕФОНА</span><h3>Android</h3><p>APK · установка вручную</p></div>
-          <a class="button button-primary" href="https://github.com/yadaynpokoyu-oss/ARwave/releases/download/v1.0.0-alpha/ARWAVE-optimized.apk" target="_blank" rel="noreferrer">Скачать для телефона <span aria-hidden="true">↗</span></a>
+          <div class="platform-copy"><span data-i18n="androidLabel">ДЛЯ ТЕЛЕФОНА</span><h3>Android</h3><p data-i18n="androidDescription">APK · установка вручную</p></div>
+          <a class="button button-primary" href="https://github.com/yadaynpokoyu-oss/ARwave/releases/download/v1.0.0-alpha/ARWAVE-optimized.apk" target="_blank" rel="noreferrer"><span data-i18n="androidDownload">Скачать для телефона</span> <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="download-card download-card-soon">
+          <div class="platform-icon platform-ios" aria-hidden="true">◌</div>
+          <div class="platform-copy"><span data-i18n="iosLabel">ДЛЯ IPHONE</span><h3>iOS</h3><p data-i18n="iosDescription">Нативное приложение · готовится</p></div>
+          <button class="button button-quiet" type="button" disabled data-i18n="comingSoon">Скоро</button>
         </article>
       </div>
-      <p class="download-footnote">На странице GitHub выбери файл для своего устройства. Для установки Android может попросить разрешить установку приложений из браузера.</p>
+      <p class="download-footnote" data-i18n="downloadFootnote">На странице GitHub выбери файл для своего устройства. Для Android может потребоваться разрешить установку из браузера. Версию для iPhone готовим; её сборка требует Mac с Xcode.</p>
     </section>
 
     <section class="closing">
       <div class="closing-mark"><img src="assets/logo.jpeg" alt=""></div>
-      <p class="eyebrow">ARWAVE · МУЗЫКА БЕЗ ГРАНИЦ</p>
-      <h2>Нажми play.<br><span>Остальное — музыка.</span></h2>
-      <a class="button button-primary" href="#downloads">Скачать ARWAVE <span aria-hidden="true">↑</span></a>
+      <p class="eyebrow" data-i18n="closingEyebrow">ARWAVE · МУЗЫКА БЕЗ ГРАНИЦ</p>
+      <h2 data-i18n="closingTitle">Нажми play.<br><span>Остальное — музыка.</span></h2>
+      <a class="button button-primary" href="#downloads"><span data-i18n="closingCta">Скачать ARWAVE</span> <span aria-hidden="true">↑</span></a>
     </section>
   </main>
 
   <footer class="site-footer">
     <a class="brand brand-small" href="#top"><img src="assets/logo.jpeg" alt=""><span>ARWAVE</span></a>
-    <span>Музыка без границ.</span>
-    <a href="https://github.com/yadaynpokoyu-oss/ARwave" target="_blank" rel="noreferrer">Исходный код на GitHub <span aria-hidden="true">↗</span></a>
+    <span data-i18n="footerTagline">Музыка без границ.</span>
+    <a href="https://github.com/yadaynpokoyu-oss/ARwave" target="_blank" rel="noreferrer"><span data-i18n="footerGithub">Исходный код на GitHub</span> <span aria-hidden="true">↗</span></a>
     <small>© 2026 ARWAVE</small>
   </footer>
+  <script src="site.js"></script>
 </body>
 </html>

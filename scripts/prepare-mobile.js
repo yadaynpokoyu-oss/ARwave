@@ -3,7 +3,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const webDir = path.join(root, 'mobile', 'www');
-const files = ['index.html', 'styles.css', 'app.js'];
+const files = ['index.html', 'styles.css', 'app.js', 'music-editor.js', 'music-editor-encoder.js'];
 
 async function prepareMobileWebAssets() {
   await fs.mkdir(webDir, { recursive: true });
@@ -25,6 +25,12 @@ async function prepareMobileWebAssets() {
   await fs.cp(path.join(root, 'assets'), path.join(webDir, 'assets'), {
     recursive: true
   });
+
+  await fs.cp(
+    path.join(root, 'node_modules', '@breezystack', 'lamejs'),
+    path.join(webDir, 'node_modules', '@breezystack', 'lamejs'),
+    { recursive: true }
+  );
 }
 
 prepareMobileWebAssets().catch(error => {

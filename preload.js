@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('arwaveWindow', {
+  platform: process.platform,
   minimize: () => ipcRenderer.send('window:minimize'),
   maximize: () => ipcRenderer.send('window:maximize'),
   close: () => ipcRenderer.send('window:close'),
@@ -11,6 +12,9 @@ contextBridge.exposeInMainWorld('arwaveWindow', {
   clearDiscordActivity: () => ipcRenderer.send('discord:clear-activity'),
   getDiscordStatus: () => ipcRenderer.invoke('discord:get-status'),
   onDiscordStatus: callback => ipcRenderer.on('discord:status', (_event, status) => callback(status)),
+  getDiscordAudioStatus: () => ipcRenderer.invoke('discord-audio:get-status'),
+  setDiscordAudioMonitorEnabled: enabled => ipcRenderer.invoke('discord-audio:set-enabled', enabled),
+  onDiscordAudioStatus: callback => ipcRenderer.on('discord-audio:status', (_event, status) => callback(status)),
   copyDeveloperDiscord: () => ipcRenderer.invoke('developer:copy-discord'),
   openYouTubeMiniPlayer: webContentsId => ipcRenderer.invoke('youtube:mini-player', webContentsId)
 });

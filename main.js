@@ -15,6 +15,9 @@ let discordRpcConnecting = false;
 let discordReconnectTimer;
 let discordActivity;
 let discordStatus = 'connecting';
+let discordAudioMonitor;
+let discordAudioMonitoring = false;
+let discordAudioStatus = { status: 'disabled', active: false };
 let isQuitting = false;
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -23,6 +26,51 @@ function setDiscordStatus(status) {
   discordStatus = status;
   if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.webContents.isDestroyed()) {
     mainWindow.webContents.send('discord:status', status);
+  }
+}
+
+function publishDiscordAudioStatus(status) {
+  discordAudioStatus = status;
+  if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.webContents.isDestroyed()) {
+    mainWindow.webContents.send('discord-audio:status', status);
+  }
+  return status;
+}
+
+function setDiscordAudioMonitorEnabled(enabled) {
+  if (process.platform !== 'win32') {
+    return publishDiscordAudioStatus({ status: 'disabled', active: false });
+  }
+  if (!enabled) {
+    if (discordAudioMonitoring) {
+      discordAudioMonitor.stop();
+      discordAudioMonitoring = false;
+    }
+    return publishDiscordAudioStatus({ status: 'disabled', active: false });
+  }
+  if (discordAudioMonitoring) return discordAudioStatus;
+
+  try {
+    discordAudioMonitor ??= require('./build/Release/discord_audio.node');
+    publishDiscordAudioStatus({ status: 'starting', active: false });
+    discordAudioMonitor.start(event => {
+      const status = ['ready', 'active', 'error'].includes(event?.status) ? event.status : 'error';
+      publishDiscordAudioStatus({
+        status,
+        active: status === 'active' && event.active === true,
+        ...(typeof event.error === 'string' ? { error: event.error } : {})
+      });
+    });
+    discordAudioMonitoring = true;
+    return discordAudioStatus;
+  } catch (error) {
+    console.error('Discord audio monitor failed to start:', error);
+    discordAudioMonitoring = false;
+    return publishDiscordAudioStatus({
+      status: 'error',
+      active: false,
+      error: error.message || 'Unknown error'
+    });
   }
 }
 
@@ -435,6 +483,15 @@ ipcMain.handle('discord:get-status', event => {
   if (BrowserWindow.fromWebContents(event.sender) !== mainWindow) return 'unavailable';
   return discordStatus;
 });
+ipcMain.handle('discord-audio:get-status', event => {
+  if (BrowserWindow.fromWebContents(event.sender) !== mainWindow) return { status: 'disabled', active: false };
+  return discordAudioStatus;
+});
+ipcMain.handle('discord-audio:set-enabled', (event, enabled) => {
+  if (BrowserWindow.fromWebContents(event.sender) !== mainWindow) return { status: 'disabled', active: false };
+  if (typeof enabled !== 'boolean') throw new TypeError('Discord audio monitor enabled state must be a boolean');
+  return setDiscordAudioMonitorEnabled(enabled);
+});
 ipcMain.handle('developer:copy-discord', event => {
   if (BrowserWindow.fromWebContents(event.sender) !== mainWindow) return false;
   clipboard.writeText('den02110');
@@ -461,6 +518,14 @@ app.on('window-all-closed', () => {
 app.on('before-quit', () => {
   isQuitting = true;
   clearTimeout(discordReconnectTimer);
+  if (discordAudioMonitoring) {
+    try {
+      discordAudioMonitor.stop();
+      discordAudioMonitoring = false;
+    } catch (error) {
+      console.error('Discord audio monitor failed to stop:', error);
+    }
+  }
   discordRpcClient?.user?.clearActivity(process.pid).catch(error => {
     console.warn('Discord Rich Presence cleanup failed:', error.message);
   });
